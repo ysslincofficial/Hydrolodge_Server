@@ -29,8 +29,7 @@ module.exports = new EntitySchema({
       nullable: false,
     },
     plantEducationalInfo: {
-      type: "varchar",
-      length: 255,
+      type: "text",
       nullable: false,
     },
   },

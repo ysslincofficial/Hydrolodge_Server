@@ -5,6 +5,8 @@ const AppDataSource = require("../Database/DatabaseCreation");
 const Unit = require("../Database/Entities/Unit");
 
 // POST /HydroLodge/newUnit
+// expected parameters: int userAccountId, string unitName in body
+// returns the created unit object, or error
 router.post("/HydroLodge/newUnit", async (req, res) => {
   try {
     const unitRepository = AppDataSource.getRepository(Unit);
@@ -37,6 +39,8 @@ router.post("/HydroLodge/newUnit", async (req, res) => {
 });
 
 // GET /HydroLodge/GetUnit
+// expected parameter: int UnitId in body
+// returns a unit object from database with matching UnitId, or error
 router.get("/HydroLodge/GetUnit", async (req, res) => {
   try {
     const unitRepository = AppDataSource.getRepository(Unit);
@@ -69,7 +73,9 @@ router.get("/HydroLodge/GetUnit", async (req, res) => {
 });
 
 // GET /HydroLodge/GetUserUnits
-router.get("/HydroLodge/GetUnit", async (req, res) => {
+// expected parameter: int UserAccountId in body
+// returns an array of unit objects from database with matching UserAccountId, or error
+router.get("/HydroLodge/GetUserUnits", async (req, res) => {
   try {
     const unitRepository = AppDataSource.getRepository(Unit);
     const { UserAccountId } = req.body;
@@ -101,6 +107,8 @@ router.get("/HydroLodge/GetUnit", async (req, res) => {
 });
 
 // PUT /HydroLodge/UpdateUnitName
+//expected parameters: int unitID, string unitName in body
+//returns updated unit object with new name, or error
 router.put("/HydroLodge/UpdateUnitName", async (req, res) => {
   try {
     const unitRepository = AppDataSource.getRepository(Unit);
@@ -143,6 +151,8 @@ router.put("/HydroLodge/UpdateUnitName", async (req, res) => {
 });
 
 // DELETE /HydroLodge/DeleteUnit
+// expected parameter: int UnitId in body
+// returns a 200 status with success message if deletion successful, or error 
 router.delete("/HydroLodge/DeleteUnit", async (req, res) => {
   try {
     const unitRepository = AppDataSource.getRepository(Unit);
@@ -169,6 +179,29 @@ router.delete("/HydroLodge/DeleteUnit", async (req, res) => {
     return res.status(200).json({
       message: "Unit deleted successfully.",
     });
+
+  } catch (error) {
+    return res.status(500).json({
+      message: "An error occurred while deleting the unit.",
+      error: error.message,
+    });
+  }
+});
+
+// GET /HydroLodge/UnitSensorData
+// expected parameter: SensorData object in body, or null
+// returns a SensorData object, or error
+router.get("/HydroLodge/UnitSensorData", async (req, res) => {
+  try {
+    const { SensorData } = req.body;
+
+    if (SensorData === undefined || SensorData === null) {
+      
+    } else {
+
+    }
+
+
 
   } catch (error) {
     return res.status(500).json({

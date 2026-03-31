@@ -5,6 +5,8 @@ const AppDataSource = require("../Database/DatabaseCreation");
 const UserAccount = require("../Database//Entities/UserAccount");
 
 // POST /HydroLodge/newUser
+// expected parameters: int userAccountId, string username, string email in body
+// returns the created userAccount object, or error
 router.post("/HydroLodge/newUser", async (req, res) => {
   try {
     const userAccountRepository = AppDataSource.getRepository(UserAccount);
@@ -39,6 +41,8 @@ router.post("/HydroLodge/newUser", async (req, res) => {
 });
 
 // GET /HydroLodge/GetUserAccount
+// expected parameter: int UserAccountId in body
+// returns a userAccount object from database with matching UserAccountId, or error
 router.get("/HydroLodge/GetUserAccount", async (req, res) => {
   try {
     const userAccountRepository = AppDataSource.getRepository(UserAccount);
@@ -72,6 +76,8 @@ router.get("/HydroLodge/GetUserAccount", async (req, res) => {
 });
 
 // PUT /HydroLodge/UpdateUserAccount
+// expected parameter: UserAccount object in body (must include userAccountID, other fields optional)
+// returns updated UserAccount object, or error
 router.put("/HydroLodge/UpdateUserAccount", async (req, res) => {
   try {
     const userAccountRepository = AppDataSource.getRepository(UserAccount);
@@ -113,6 +119,8 @@ router.put("/HydroLodge/UpdateUserAccount", async (req, res) => {
 });
 
 // DELETE /HydroLodge/DeleteUserAccount
+// expected parameter: int UserAccountId in body
+// returns a 200 status with success message if deletion successful, or error
 router.delete("/HydroLodge/DeleteUserAccount", async (req, res) => {
   try {
     const userAccountRepository = AppDataSource.getRepository(UserAccount);

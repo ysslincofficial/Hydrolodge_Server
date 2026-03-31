@@ -6,6 +6,8 @@ const UnitPlant = require("../Database/Entities/UnitPlant");
 
 
 // POST /HydroLodge/newUnitPlant
+// expected parameters: int unitId, int plantTypeId, string plantName in body
+// returns the created unitPlant object, or error
 router.post("/HydroLodge/newUnitPlant", async (req, res) => {
   try {
     const unitPlantRepository = AppDataSource.getRepository(UnitPlant);
@@ -52,6 +54,8 @@ router.post("/HydroLodge/newUnitPlant", async (req, res) => {
 
 
 // PUT /HydroLodge/UpdateUnitPlantName
+//expected parameters: int plantId, string plantName in body
+//returns updated plant object with new name, or error
 router.put("/HydroLodge/UpdateUnitPlantName", async (req, res) => {
   try {
     const unitPlantRepository = AppDataSource.getRepository(UnitPlant);
@@ -96,6 +100,8 @@ router.put("/HydroLodge/UpdateUnitPlantName", async (req, res) => {
 
 
 // DELETE /HydroLodge/DeleteUnitPlant
+// expected parameter: int plantId in body
+// returns a 200 status with success message if deletion successful, or error
 router.delete("/HydroLodge/DeleteUnitPlant", async (req, res) => {
   try {
     const unitPlantRepository = AppDataSource.getRepository(UnitPlant);

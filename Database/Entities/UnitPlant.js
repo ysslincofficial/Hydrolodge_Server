@@ -28,7 +28,7 @@ module.exports = new EntitySchema({
         name: "UnitID",
       },
       nullable: false,
-      onDelete: "NO ACTION",
+      onDelete: "CASCADE",
     },
     plantType: {
       type: "many-to-one",

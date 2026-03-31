@@ -27,7 +27,7 @@ module.exports = new EntitySchema({
         name: "UserAccountID",
       },
       nullable: true,
-      onDelete: "NO ACTION",
+      onDelete: "CASCADE",
     },
     unitPlants: {
       type: "one-to-many",
