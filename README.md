@@ -30,5 +30,5 @@ npm install typeorm
 npm install sqlite3
 
 3: open project in VScode
-4: click run - start debugging
+4: open a command prompt in the folder and run "node server.js"
 5: if it still does not run, good luck
