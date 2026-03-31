@@ -23,7 +23,7 @@ module.exports = new EntitySchema({
       length: 255,
       nullable: false,
     },
-    plantDescriptionme: {
+    plantDescription: {
       type: "varchar",
       length: 255,
       nullable: false,

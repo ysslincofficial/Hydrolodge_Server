@@ -4,6 +4,9 @@ const router = express.Router();
 const AppDataSource = require("../Database/DatabaseCreation");
 const Unit = require("../Database/Entities/Unit");
 
+
+const { SensorDataMethods } = require("../Logic/SensorData");
+
 // POST /HydroLodge/newUnit
 // expected parameters: int userAccountId, string unitName in body
 // returns the created unit object, or error
@@ -193,13 +196,15 @@ router.delete("/HydroLodge/DeleteUnit", async (req, res) => {
 // returns a SensorData object, or error
 router.get("/HydroLodge/UnitSensorData", async (req, res) => {
   try {
-    const { SensorData } = req.body;
+    const { SensorData,UnitId } = req.body;
 
-    if (SensorData === undefined || SensorData === null) {
-      
-    } else {
+    if ((SensorData != undefined || SensorData != null) && (SensorData.unitID != UnitId)) {
+      SensorData = null;
+    } 
 
-    }
+    const generatedData = SensorDataMethods.GenerateSensorData(SensorData, UnitId);
+
+    return res.status(200).json(generatedData);
 
 
 

@@ -1,10 +1,16 @@
 export class SensorData {
-  waterLevel: number;
-  temperature: number;
-  humidity: number;
-  phLevel: number;
-  VWC: number;
   UnitID: number;
+
+  waterLevel: number;
+
+  temperature: number;
+
+  humidity: number;
+
+  phLevel: number;
+
+  VWC: number;
+  
 
     constructor(waterLevel: number, temperature: number, humidity: number, phLevel: number, VWC: number, UnitID: number) {
         this.waterLevel = waterLevel;

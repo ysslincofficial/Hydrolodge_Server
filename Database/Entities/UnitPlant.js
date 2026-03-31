@@ -21,7 +21,7 @@ module.exports = new EntitySchema({
     },
   },
   relations: {
-    unit: {
+    unitId: {
       type: "many-to-one",
       target: "Unit",
       joinColumn: {

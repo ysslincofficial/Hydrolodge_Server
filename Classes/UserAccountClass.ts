@@ -27,15 +27,15 @@ export class UserAccount {
             throw new Error("A last name is required");
         }
 
-        if ( emailAddress == null || valid.isEmail(emailAddress)) {
-            throw new Error("A first name is required");
+        if ( emailAddress == null || !valid.isEmail(emailAddress)) {
+            throw new Error("A valid email address is required");
         }
 
         if (accountPassword == null) {
-            throw new Error("A last name is required");
+            throw new Error("A password is required");
         }
 
-        if (!Number.isInteger(userAccountID)) {
+        if (userAccountID !== null && !Number.isInteger(userAccountID)) {
             throw new Error("userAccountID must be an integer");
         }
 
