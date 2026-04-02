@@ -28,6 +28,10 @@ module.exports = new EntitySchema({
       type: Number,
       nullable: false,
     },
+      UnitID: {
+      type: Number,
+      nullable: false,
+    },
   },
   relations: {
     unit: {
