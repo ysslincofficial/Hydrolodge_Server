@@ -1,0 +1,480 @@
+{
+  "info": {
+    "_postman_id": "9ff108f3-6c8f-4738-bd1a-0788b4dd6877",
+    "name": "HydroLodge API Tests",
+    "description": "Full CRUD + validation tests for UserAccount, PlantType, Unit, and UnitPlant controllers",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "40421636"
+  },
+  "item": [
+    {
+      "name": "UserAccount Controller",
+      "item": [
+        {
+          "name": "Create User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Mason\",\n  \"lastName\": \"Tehrani\",\n  \"emailAddress\": \"Mason.Tehrani@gmail.com\",\n  \"accountPassword\": \"Password123!\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/HydroLodge/newUser",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "HydroLodge",
+                "newUser"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get User (Alice)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:3000/HydroLodge/GetUserAccount",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "HydroLodge",
+                "GetUserAccount"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update User",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userAccountID\": 1,\n  \"firstName\": \"Alice\",\n  \"lastName\": \"Johnson\",\n  \"emailAddress\": \"alice.updated@example.com\",\n  \"accountPassword\": \"Password123!\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/HydroLodge/UpdateUserAccount",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "HydroLodge",
+                "UpdateUserAccount"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete User",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"UserAccountId\": 3 }"
+            },
+            "url": {
+              "raw": "http://localhost:3000/HydroLodge/DeleteUserAccount",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "HydroLodge",
+                "DeleteUserAccount"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "PlantType Controller",
+      "item": [
+        {
+          "name": "Get Basil",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/HydroLodge/PlantType/1",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "HydroLodge",
+                "PlantType",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Lettuce",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/HydroLodge/PlantType/2",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "HydroLodge",
+                "PlantType",
+                "2"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Tomato",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/HydroLodge/PlantType/3",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "HydroLodge",
+                "PlantType",
+                "3"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Unit Controller",
+      "item": [
+        {
+          "name": "Create Unit",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"unitName\": \"Alice Garage Unit\",\n  \"userAccount\": { \"userAccountID\": 1 }\n}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/HydroLodge/newUnit",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "HydroLodge",
+                "newUnit"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Unit",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:3000/HydroLodge/GetUnit",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "HydroLodge",
+                "GetUnit"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get User Units",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:3000/HydroLodge/GetUserUnits",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "HydroLodge",
+                "GetUserUnits"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Unit Name",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"unitID\": 1, \"unitName\": \"Alice Main Kitchen Unit\" }"
+            },
+            "url": {
+              "raw": "http://localhost:3000/HydroLodge/UpdateUnitName",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "HydroLodge",
+                "UpdateUnitName"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Unit",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"UnitId\": 5 }"
+            },
+            "url": {
+              "raw": "http://localhost:3000/HydroLodge/DeleteUnit",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "HydroLodge",
+                "DeleteUnit"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Sensor Data",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:3000/HydroLodge/UnitSensorData",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "HydroLodge",
+                "UnitSensorData"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "UnitPlant Controller",
+      "item": [
+        {
+          "name": "Get Unit Plants",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:3000/HydroLodge/GetUserUnitPlants",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "HydroLodge",
+                "GetUserUnitPlants"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Unit Plant",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"plantName\": \"Test Basil Plant\",\n  \"unit\": { \"unitID\": 1 },\n  \"plantType\": { \"plantTypeID\": 1 },\n  \"growthStageID\": 3\n}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/HydroLodge/newUnitPlant",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "HydroLodge",
+                "newUnitPlant"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Plant Name",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"plantId\": 1, \"plantName\": \"Genovese Basil Renamed\" }"
+            },
+            "url": {
+              "raw": "http://localhost:3000/HydroLodge/UpdateUnitPlantName",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "HydroLodge",
+                "UpdateUnitPlantName"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Unit Plant",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"plantId\": 9 }"
+            },
+            "url": {
+              "raw": "http://localhost:3000/HydroLodge/DeleteUnitPlant",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "HydroLodge",
+                "DeleteUnitPlant"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

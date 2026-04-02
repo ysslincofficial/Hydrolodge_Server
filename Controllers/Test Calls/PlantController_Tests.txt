@@ -1,0 +1,56 @@
+all calls expect "Content-Type: application/json" in header
+
+
+Test 1 — Get Basil
+URL: http://localhost:3000/HydroLodge/PlantType/1
+Method: GET
+
+body
+none
+
+Expected: 200 OK
+Expected result: returns Basil plant type
+
+
+Test 2 — Get Lettuce
+URL: http://localhost:3000/HydroLodge/PlantType/2
+Method: GET
+
+body
+none
+
+Expected: 200 OK
+Expected result: returns Lettuce plant type
+
+
+Test 3 — Get Tomato
+URL: http://localhost:3000/HydroLodge/PlantType/3
+Method: GET
+
+body
+none
+
+Expected: 200 OK
+Expected result: returns Tomato plant type
+
+
+Test 4 — Get invalid plantTypeID
+URL: http://localhost:3000/HydroLodge/PlantType/abc
+Method: GET
+
+body
+none
+
+Expected: 400 Bad Request
+Expected result: message saying a valid plantTypeID is required in the URL
+
+
+Test 5 — Get missing plantTypeID
+URL: http://localhost:3000/HydroLodge/PlantType/999
+Method: GET
+
+body
+none
+
+Expected: 404 Not Found
+Expected result: message saying PlantType not found

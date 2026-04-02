@@ -1,0 +1,197 @@
+all calls expect "Content-Type: application/json" in header
+
+Test 1 — Get plants for Alice Kitchen Unit
+URL: http://localhost:3000/HydroLodge/GetUserUnitPlants
+Method: GET
+
+body
+{
+  "UnitId": 1
+}
+
+Expected: intended result is 200 OK
+Expected result: returns all plants for Alice Kitchen Unit
+
+
+Test 2 — Get plants for Alice Office Unit
+URL: http://localhost:3000/HydroLodge/GetUserUnitPlants
+Method: GET
+
+body
+{
+  "UnitId": 2
+}
+
+Expected: intended result is 200 OK
+Expected result: returns all plants for Alice Office Unit
+
+
+Test 3 — Get plants for Bob Living Room Unit
+URL: http://localhost:3000/HydroLodge/GetUserUnitPlants
+Method: GET
+
+body
+{
+  "UnitId": 3
+}
+
+Expected: intended result is 200 OK
+Expected result: returns all plants for Bob Living Room Unit
+
+
+Test 4 — Get plants for Bob Basement Unit
+URL: http://localhost:3000/HydroLodge/GetUserUnitPlants
+Method: GET
+
+body
+{
+  "UnitId": 4
+}
+
+Expected: intended result is 200 OK
+Expected result: returns all plants for Bob Basement Unit
+
+
+Test 5 — Get plants with missing UnitId
+URL: http://localhost:3000/HydroLodge/GetUserUnitPlants
+Method: GET
+
+body
+{
+}
+
+Expected: 400 Bad Request
+Expected result: message saying a UnitId is required in the request body
+
+
+Test 6 — Create new unit plant
+URL: http://localhost:3000/HydroLodge/newUnitPlant
+Method: POST
+
+body
+{
+  "plantName": "Test Basil Plant",
+  "unit": {
+    "unitID": 1
+  },
+  "plantType": {
+    "plantTypeID": 1
+  },
+  "growthStageID": 3
+}
+
+Expected: 200 OK
+Expected result: returns created plant object
+
+
+Test 7 — Create unit plant with missing plantName
+URL: http://localhost:3000/HydroLodge/newUnitPlant
+Method: POST
+
+body
+{
+  "unit": {
+    "unitID": 1
+  },
+  "plantType": {
+    "plantTypeID": 1
+  },
+  "growthStageID": 3
+}
+
+Expected: 400 Bad Request
+Expected result: message saying plantName is required
+
+
+Test 8 — Create unit plant with missing relationships
+URL: http://localhost:3000/HydroLodge/newUnitPlant
+Method: POST
+
+body
+{
+  "plantName": "Broken Plant"
+}
+
+Expected: 400 Bad Request
+Expected result: message saying unit and plantType relationships are required
+
+
+Test 9 — Update seeded plant name
+URL: http://localhost:3000/HydroLodge/UpdateUnitPlantName
+Method: PUT
+
+body
+{
+  "plantId": 1,
+  "plantName": "Genovese Basil Renamed"
+}
+
+Expected: 200 OK
+Expected result: returns updated plant object
+
+
+Test 10 — Update plant name with missing plantId
+URL: http://localhost:3000/HydroLodge/UpdateUnitPlantName
+Method: PUT
+
+body
+{
+  "plantName": "No ID Plant"
+}
+
+Expected: 400 Bad Request
+Expected result: message saying plantId is required
+
+
+Test 11 — Update plant name with invalid plantName
+URL: http://localhost:3000/HydroLodge/UpdateUnitPlantName
+Method: PUT
+
+body
+{
+  "plantId": 1,
+  "plantName": ""
+}
+
+Expected: 400 Bad Request
+Expected result: message saying a valid plantName is required
+
+
+Test 12 — Update non-existent plant
+URL: http://localhost:3000/HydroLodge/UpdateUnitPlantName
+Method: PUT
+
+body
+{
+  "plantId": 999,
+  "plantName": "Ghost Plant"
+}
+
+Expected: 404 Not Found
+Expected result: message saying Plant not found
+
+
+Test 13 — Delete a newly created plant
+URL: http://localhost:3000/HydroLodge/DeleteUnitPlant
+Method: DELETE
+
+body
+{
+  "plantId": 9
+}
+
+Expected: 200 OK
+Expected result: message saying Plant deleted successfully
+
+
+Test 14 — Delete missing plant
+URL: http://localhost:3000/HydroLodge/DeleteUnitPlant
+Method: DELETE
+
+body
+{
+  "plantId": 999
+}
+
+Expected: 404 Not Found
+Expected result: message saying no matching plant found
