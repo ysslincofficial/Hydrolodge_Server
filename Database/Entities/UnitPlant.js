@@ -5,7 +5,7 @@ module.exports = new EntitySchema({
   name: "UnitPlant",
   tableName: "UnitPlants",
   columns: {
-    plantID: {
+    PlantID: {
       name: "PlantID",
       type: Number,
       primary: true,

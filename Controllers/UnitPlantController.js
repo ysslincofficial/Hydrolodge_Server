@@ -209,6 +209,7 @@ router.post("/HydroLodge/newUnitPlant", async (req, res) => {
 router.put("/HydroLodge/UpdateUnitPlantName", async (req, res) => {
   try {
     const unitPlantRepository = AppDataSource.getRepository(UnitPlant);
+    const growthStageRepository = AppDataSource.getRepository("GrowthStage");
     const { PlantID, PlantName } = req.body;
 
     if (PlantID === undefined || PlantID === null) {
@@ -217,14 +218,14 @@ router.put("/HydroLodge/UpdateUnitPlantName", async (req, res) => {
       });
     }
 
-    if (!PlantName || typeof PlantName !== "string") {
+    if (!PlantName || typeof PlantName !== "string" || PlantName.trim() === "") {
       return res.status(400).json({
         message: "A valid PlantName is required.",
       });
     }
 
     const existingPlant = await unitPlantRepository.findOne({
-      where: { plantID: PlantID },
+      where: {PlantID: PlantID },
       relations: ["unit", "plantType"],
     });
 
@@ -234,13 +235,22 @@ router.put("/HydroLodge/UpdateUnitPlantName", async (req, res) => {
       });
     }
 
-    console.log("Existing plant before update:", existingPlant);
+    existingPlant.PlantName = PlantName.trim();
 
-    existingPlant.PlantName = PlantName;
+    await unitPlantRepository.save(existingPlant);
 
-    const updatedPlant = await unitPlantRepository.save(existingPlant);
+    const updatedPlant = await unitPlantRepository.findOne({
+      where: { PlantID: PlantID },
+      relations: ["unit", "plantType"],
+    });
 
-    return res.status(200).json(mapUnitPlantResponse(updatedPlant));
+    const plantGrowthStage = await growthStageRepository.findOne({
+      where: { GrowthStageID: updatedPlant.GrowthStageID },
+    });
+
+    return res
+      .status(200)
+      .json(mapUnitPlantResponse(updatedPlant, plantGrowthStage));
   } catch (error) {
     return res.status(500).json({
       message: "An error occurred while updating the plant name.",
