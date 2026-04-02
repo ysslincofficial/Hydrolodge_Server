@@ -12,9 +12,9 @@ router.post("/HydroLodge/newUser", async (req, res) => {
     const userAccountRepository = AppDataSource.getRepository(UserAccount);
 
     const {
-      userAccountID,
-      creationDate,
-      lastUpdatedDate,
+      UserAccountID,
+      CreationDate,
+      LastUpdatedDate,
       ...userData
     } = req.body;
 
@@ -22,8 +22,8 @@ router.post("/HydroLodge/newUser", async (req, res) => {
 
     const newUser = userAccountRepository.create({
       ...userData,
-      creationDate: accountCreationDate,
-      lastUpdatedDate: accountCreationDate,
+      CreationDate: accountCreationDate,
+      LastUpdatedDate: accountCreationDate,
     });
 
     const savedUser = await userAccountRepository.save(newUser);
@@ -46,22 +46,22 @@ router.post("/HydroLodge/newUser", async (req, res) => {
 router.get("/HydroLodge/GetUserAccount", async (req, res) => {
   try {
     const userAccountRepository = AppDataSource.getRepository(UserAccount);
-    const { UserAccountId } = req.body;
+    const { UserAccountID } = req.body;
 
-    if (UserAccountId === undefined || UserAccountId === null) {
+    if (UserAccountID === undefined || UserAccountID === null) {
 
       return res.status(400).json({
-        message: "UserAccountId is required in the request body.",
+        message: "UserAccountID is required in the request body.",
       });
     }
 
     const user = await userAccountRepository.findOne({
-      where: { userAccountID: UserAccountId },
+      where: { UserAccountID: UserAccountID },
     });
 
     if (!user) {
       return res.status(404).json({
-        message: "UserAccountId does not exist in database",
+        message: "UserAccountID does not exist in database",
       });
     }
 
@@ -85,7 +85,7 @@ router.put("/HydroLodge/UpdateUserAccount", async (req, res) => {
     const updatedUser = req.body;
 
     // Validate input
-    if (!updatedUser || !updatedUser.userAccountID) {
+    if (!updatedUser || !updatedUser.UserAccountID) {
       return res.status(400).json({
         message: "A valid UserAccount object with userAccountID is required in the request body.",
       });
@@ -93,7 +93,7 @@ router.put("/HydroLodge/UpdateUserAccount", async (req, res) => {
 
     // Check if user exists
     const existingUser = await userAccountRepository.findOne({
-      where: { userAccountID: updatedUser.userAccountID },
+      where: { UserAccountID: updatedUser.UserAccountID },
     });
 
     if (!existingUser) {
@@ -124,9 +124,9 @@ router.put("/HydroLodge/UpdateUserAccount", async (req, res) => {
 router.delete("/HydroLodge/DeleteUserAccount", async (req, res) => {
   try {
     const userAccountRepository = AppDataSource.getRepository(UserAccount);
-    const { UserAccountId } = req.body;
+    const { UserAccountID } = req.body;
 
-    if (UserAccountId === undefined || UserAccountId === null) {
+    if (UserAccountID === undefined || UserAccountID === null) {
 
       return res.status(400).json({
         message: "UserAccountId is required in the request body.",
@@ -134,7 +134,7 @@ router.delete("/HydroLodge/DeleteUserAccount", async (req, res) => {
     }
 
     const user = await userAccountRepository.findOne({
-      where: { userAccountID: UserAccountId },
+      where: { UserAccountID: UserAccountID },
     });
 
     if (!user) {

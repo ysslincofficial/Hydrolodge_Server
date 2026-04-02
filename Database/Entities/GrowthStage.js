@@ -5,18 +5,18 @@ module.exports = new EntitySchema({
   name: "GrowthStage",
   tableName: "GrowthStages",
   columns: {
-    growthStageID: {
+    GrowthStageID: {
       name: "GrowthStageID",
       type: Number,
       primary: true,
       generated: "increment",
     },
-    stageName: {
+    StageName: {
       type: "varchar",
       length: 255,
       nullable: false,
     },
-    stageDescription: {
+    StageDescription: {
       type: "text",
       nullable: false,
     },

@@ -5,28 +5,32 @@ module.exports = new EntitySchema({
   name: "UnitPlant",
   tableName: "UnitPlants",
   columns: {
-    plantId: {
-      name: "PlantId",
+    plantID: {
+      name: "PlantID",
       type: Number,
       primary: true,
       generated: "increment",
     },
-    plantName: {
+    PlantName: {
       type: "varchar",
       length: 255,
       nullable: false,
     },
-    creationDate: {
+    CreationDate: {
       type: "datetime",
       nullable: false,
     },
-    growthStageID: {
+    GrowthStageID: {
+      type: Number,
+      nullable: false,
+    },
+    PlantTypeID: {
       type: Number,
       nullable: false,
     },
   },
   relations: {
-    unitId: {
+    unit: {
       type: "many-to-one",
       target: "Unit",
       joinColumn: {

@@ -16,7 +16,6 @@ async function seedDatabase() {
 
     await AppDataSource.query(`PRAGMA foreign_keys = ON`);
 
-    // Clear child tables first
     await unitPlantRepo.clear();
     await unitRepo.clear();
     await growthStageRepo.clear();
@@ -25,7 +24,6 @@ async function seedDatabase() {
     await userAccountLogRepo.clear();
     await errorLogRepo.clear();
 
-    // Reset SQLite autoincrement counters
     await AppDataSource.query(`
       DELETE FROM sqlite_sequence
       WHERE name IN (
@@ -39,183 +37,201 @@ async function seedDatabase() {
       )
     `);
 
-    // -------------------------
-    // Growth Stages
-    // -------------------------
     const seedStage = await growthStageRepo.save({
-      stageName: "Seed",
-      stageDescription: "The seed has been planted but has not yet germinated.",
+      StageName: "Seed",
+      StageDescription: "The seed has been planted but has not yet germinated.",
       DaysFromPlant: 0,
     });
 
     const germinationStage = await growthStageRepo.save({
-      stageName: "Germination",
-      stageDescription:
+      StageName: "Germination",
+      StageDescription:
         "The plant has begun sprouting and forming its first root and shoot structures.",
       DaysFromPlant: 3,
     });
 
     const seedlingStage = await growthStageRepo.save({
-      stageName: "Seedling",
-      stageDescription:
+      StageName: "Seedling",
+      StageDescription:
         "The young plant has emerged and is beginning early leaf development.",
       DaysFromPlant: 7,
     });
 
     const vegetativeStage = await growthStageRepo.save({
-      stageName: "Vegetative",
-      stageDescription:
+      StageName: "Vegetative",
+      StageDescription:
         "The plant is focused on growing leaves, stems, and overall structure.",
       DaysFromPlant: 21,
     });
 
     const floweringStage = await growthStageRepo.save({
-      stageName: "Flowering",
-      stageDescription:
+      StageName: "Flowering",
+      StageDescription:
         "The plant has matured and is producing flowers or fruiting structures.",
       DaysFromPlant: 45,
     });
 
-    // -------------------------
-    // Plant Types
-    // -------------------------
     const basilType = await plantTypeRepo.save({
-      plantName: "Basil",
-      growthStage: "Seedling",
-      plantDescription: "A fragrant herb commonly used in cooking.",
-      plantEducationalInfo:
+      PlantName: "Basil",
+      GrowthStage: "Seedling",
+      PlantDescription: "A fragrant herb commonly used in cooking.",
+      PlantEducationalInfo:
         "Basil grows best in warm conditions with plenty of light.",
-      creationDate: new Date(),
+      CreationDate: new Date(),
     });
 
     const lettuceType = await plantTypeRepo.save({
-      plantName: "Lettuce",
-      growthStage: "Vegetative",
-      plantDescription: "A leafy green vegetable often used in salads.",
-      plantEducationalInfo:
+      PlantName: "Lettuce",
+      GrowthStage: "Vegetative",
+      PlantDescription: "A leafy green vegetable often used in salads.",
+      PlantEducationalInfo:
         "Lettuce prefers cooler temperatures and consistent moisture.",
-      creationDate: new Date(),
+      CreationDate: new Date(),
     });
 
     const tomatoType = await plantTypeRepo.save({
-      plantName: "Tomato",
-      growthStage: "Flowering",
-      plantDescription:
+      PlantName: "Tomato",
+      GrowthStage: "Flowering",
+      PlantDescription:
         "A fruiting plant commonly grown in gardens and hydroponic systems.",
-      plantEducationalInfo:
+      PlantEducationalInfo:
         "Tomatoes need strong light and benefit from support as they grow.",
-      creationDate: new Date(),
+      CreationDate: new Date(),
     });
 
-    // -------------------------
-    // Users
-    // -------------------------
     const user1 = await userRepo.save({
-      firstName: "Alice",
-      lastName: "Johnson",
-      emailAddress: "alice.johnson@example.com",
-      accountPassword: "Password123!",
-      creationDate: new Date(),
-      lastUpdatedDate: new Date(),
+      FirstName: "Alice",
+      LastName: "Johnson",
+      EmailAddress: "alice.johnson@example.com",
+      AccountPassword: "Password123!",
+      CreationDate: new Date(),
+      LastUpdatedDate: new Date(),
     });
 
     const user2 = await userRepo.save({
-      firstName: "Bob",
-      lastName: "Smith",
-      emailAddress: "bob.smith@example.com",
-      accountPassword: "Password123!",
-      creationDate: new Date(),
-      lastUpdatedDate: new Date(),
+      FirstName: "Bob",
+      LastName: "Smith",
+      EmailAddress: "bob.smith@example.com",
+      AccountPassword: "Password123!",
+      CreationDate: new Date(),
+      LastUpdatedDate: new Date(),
     });
 
-    // -------------------------
-    // Units
-    // Note: use userAccount relation, not userAccountID
-    // -------------------------
     const user1Unit1 = await unitRepo.save({
-      unitName: "Alice Kitchen Unit",
+      UnitName: "Alice Kitchen Unit",
+      CreationDate: new Date(),
+      UserAccountID: user1.UserAccountID,
       userAccount: user1,
-      creationDate: new Date(),
     });
 
     const user1Unit2 = await unitRepo.save({
-      unitName: "Alice Office Unit",
+      UnitName: "Alice Office Unit",
+      CreationDate: new Date(),
+      UserAccountID: user1.UserAccountID,
       userAccount: user1,
-      creationDate: new Date(),
     });
 
     const user2Unit1 = await unitRepo.save({
-      unitName: "Bob Living Room Unit",
+      UnitName: "Bob Living Room Unit",
+      CreationDate: new Date(),
+      UserAccountID: user2.UserAccountID,
       userAccount: user2,
-      creationDate: new Date(),
     });
 
     const user2Unit2 = await unitRepo.save({
-      unitName: "Bob Basement Unit",
+      UnitName: "Bob Basement Unit",
+      CreationDate: new Date(),
+      UserAccountID: user2.UserAccountID,
       userAccount: user2,
-      creationDate: new Date(),
     });
 
-    // -------------------------
-    // Unit Plants
-    // Note: growthStageID is a plain numeric column in your current schema
-    // -------------------------
     await unitPlantRepo.save([
       {
-        plantName: "Genovese Basil",
-        creationDate: new Date(),
-        growthStageID: seedlingStage.growthStageID,
-        unitId: user1Unit1,
+        PlantName: "Genovese Basil",
+        CreationDate: new Date(),
+        GrowthStageID: seedlingStage.GrowthStageID,
+        PlantTypeID: basilType.PlantTypeID,
+        unit: user1Unit1,
         plantType: basilType,
       },
       {
-        plantName: "Romaine Lettuce",
-        creationDate: new Date(),
-        growthStageID: vegetativeStage.growthStageID,
-        unitId: user1Unit1,
+        PlantName: "Romaine Lettuce",
+        CreationDate: new Date(),
+        GrowthStageID: vegetativeStage.GrowthStageID,
+        PlantTypeID: lettuceType.PlantTypeID,
+        unit: user1Unit1,
         plantType: lettuceType,
       },
       {
-        plantName: "Cherry Tomato",
-        creationDate: new Date(),
-        growthStageID: floweringStage.growthStageID,
-        unitId: user1Unit2,
+        PlantName: "Cherry Tomato",
+        CreationDate: new Date(),
+        GrowthStageID: floweringStage.GrowthStageID,
+        PlantTypeID: tomatoType.PlantTypeID,
+        unit: user1Unit2,
         plantType: tomatoType,
       },
       {
-        plantName: "Sweet Basil",
-        creationDate: new Date(),
-        growthStageID: germinationStage.growthStageID,
-        unitId: user1Unit2,
+        PlantName: "Sweet Basil",
+        CreationDate: new Date(),
+        GrowthStageID: germinationStage.GrowthStageID,
+        PlantTypeID: basilType.PlantTypeID,
+        unit: user1Unit2,
         plantType: basilType,
       },
       {
-        plantName: "Iceberg Lettuce",
-        creationDate: new Date(),
-        growthStageID: seedStage.growthStageID,
-        unitId: user2Unit1,
+        PlantName: "Iceberg Lettuce",
+        CreationDate: new Date(),
+        GrowthStageID: seedStage.GrowthStageID,
+        PlantTypeID: lettuceType.PlantTypeID,
+        unit: user2Unit1,
         plantType: lettuceType,
       },
       {
-        plantName: "Beefsteak Tomato",
-        creationDate: new Date(),
-        growthStageID: vegetativeStage.growthStageID,
-        unitId: user2Unit1,
+        PlantName: "Beefsteak Tomato",
+        CreationDate: new Date(),
+        GrowthStageID: vegetativeStage.GrowthStageID,
+        PlantTypeID: tomatoType.PlantTypeID,
+        unit: user2Unit1,
         plantType: tomatoType,
       },
       {
-        plantName: "Thai Basil",
-        creationDate: new Date(),
-        growthStageID: seedlingStage.growthStageID,
-        unitId: user2Unit2,
+        PlantName: "Thai Basil",
+        CreationDate: new Date(),
+        GrowthStageID: seedlingStage.GrowthStageID,
+        PlantTypeID: basilType.PlantTypeID,
+        unit: user2Unit2,
         plantType: basilType,
       },
       {
-        plantName: "Butterhead Lettuce",
-        creationDate: new Date(),
-        growthStageID: germinationStage.growthStageID,
-        unitId: user2Unit2,
+        PlantName: "Butterhead Lettuce",
+        CreationDate: new Date(),
+        GrowthStageID: germinationStage.GrowthStageID,
+        PlantTypeID: lettuceType.PlantTypeID,
+        unit: user2Unit2,
         plantType: lettuceType,
+      },
+    ]);
+
+    await userAccountLogRepo.save([
+      {
+        DataValue: "EmailAddress",
+        PreviousValue: null,
+        UpdatedValue: "alice.johnson@example.com",
+        CreationDate: new Date(),
+      },
+      {
+        DataValue: "EmailAddress",
+        PreviousValue: null,
+        UpdatedValue: "bob.smith@example.com",
+        CreationDate: new Date(),
+      },
+    ]);
+
+    await errorLogRepo.save([
+      {
+        TimeOfError: new Date(),
+        ErrorCode: 1001,
+        ErrorDescription: "Sample seeded error log entry.",
       },
     ]);
 

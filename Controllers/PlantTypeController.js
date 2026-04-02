@@ -20,7 +20,7 @@ router.get("/HydroLodge/PlantType/:plantTypeID", async (req, res) => {
     }
 
     const plantType = await plantTypeRepository.findOne({
-      where: { plantTypeID: parseInt(plantTypeID) },
+      where: { PlantTypeID: parseInt(plantTypeID) },
     });
 
     if (!plantType) {

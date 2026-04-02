@@ -4,37 +4,37 @@ module.exports = new EntitySchema({
   name: "UserAccount",
   tableName: "UserAccounts",
   columns: {
-    userAccountID: {
+    UserAccountID: {
       type: Number,
       primary: true,
       generated: "increment",
     },
-    firstName: {
+    FirstName: {
       type: "varchar",
       length: 255,
       nullable: false,
     },
-    lastName: {
+    LastName: {
       type: "varchar",
       length: 255,
       nullable: false,
     },
-    emailAddress: {
+    EmailAddress: {
       type: "varchar",
       length: 255,
       unique: true,
       nullable: false,
     },
-    accountPassword: {
+    AccountPassword: {
       type: "varchar",
       length: 255,
       nullable: false,
     },
-    creationDate: {
+    CreationDate: {
       type: "datetime",
       nullable: false,
     },
-    lastUpdatedDate: {
+    LastUpdatedDate: {
       type: "datetime",
       nullable: false,
     },
