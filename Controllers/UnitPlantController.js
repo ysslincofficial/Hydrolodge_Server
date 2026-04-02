@@ -132,76 +132,114 @@ router.get("/HydroLodge/GetUserUnitPlant", async (req, res) => {
 });
 
 // GET /HydroLodge/GetUserUnitPlants
-// expected parameter: int UnitId in body
-// returns an array of unitplant objects from database with matching UnitId, or error
+// expected parameter: int UnitID in body
+// returns an array of unitplant objects from database with matching UnitID, or error
+// GET /HydroLodge/GetUserUnitPlants
 router.get("/HydroLodge/GetUserUnitPlants", async (req, res) => {
   try {
     const unitPlantRepository = AppDataSource.getRepository(UnitPlant);
+    const growthStageRepository = AppDataSource.getRepository("GrowthStage");
     const { UnitID } = req.body;
 
     if (UnitID === undefined || UnitID === null) {
       return res.status(400).json({
-        message: "a UnitId is required in the request body.",
+        message: "A UnitID is required in the request body.",
       });
     }
 
-    var unitPlants = await unitPlantRepository.find({
-      where: { UnitID: UnitID },
+    let unitPlants = await unitPlantRepository.find({
+      where: {
+        unit: {
+          UnitID: UnitID,
+        },
+      },
+      relations: ["unit", "plantType"],
     });
 
-    if (!unitPlants) {
+    if (!unitPlants || unitPlants.length === 0) {
       return res.status(404).json({
-        message: "A matching UnitID does not exist in database",
+        message: "A matching UnitID does not exist in database.",
       });
     }
 
-    //loops through all the plants assossicated with that unit and updates the growth stage based 
-    // on the creation date using the GrowthStageLogic method
+    const response = [];
+
     for (let i = 0; i < unitPlants.length; i++) {
-      const plant = unitPlants[i];
-      unitPlants[i] =  GrowthStageLogic.GrowthStageMethods.updatedGrowthStage(plant.creationDate);
+      let plant = unitPlants[i];
+
+      const calculatedGrowthStage =
+        GrowthStageLogic.GrowthStageMethods.updatedGrowthStage(
+          plant.CreationDate
+        );
+
+      if (calculatedGrowthStage !== plant.GrowthStageID) {
+        plant.GrowthStageID = calculatedGrowthStage;
+        plant = await unitPlantRepository.save(plant);
+      }
+
+      const growthStage = await growthStageRepository.findOne({
+        where: { GrowthStageID: plant.GrowthStageID },
+      });
+
+      response.push(mapUnitPlantResponse(plant, growthStage));
     }
 
-    return res.json(unitPlants);
-
+    return res.status(200).json(response);
   } catch (error) {
     return res.status(500).json({
-      message: "An error occurred while retrieving the unit.",
+      message: "An error occurred while retrieving the unit plants.",
       error: error.message,
     });
   }
 });
 
 // GET /HydroLodge/GetUserUnitPlant
-// expected parameter: int UnitId in body
-// returns a unitplant objects from database with matching unitPlantId, or error
+// expected parameter: int PlantID in body
+// returns a unitplant object from database with matching PlantID, or error
+// GET /HydroLodge/GetUserUnitPlant
 router.get("/HydroLodge/GetUserUnitPlant", async (req, res) => {
   try {
     const unitPlantRepository = AppDataSource.getRepository(UnitPlant);
-    const { UnitPlantID } = req.body;
+    const growthStageRepository = AppDataSource.getRepository("GrowthStage");
+    const { PlantID } = req.body;
 
-    if (UnitPlantID === undefined || UnitPlantID === null) {
+    if (PlantID === undefined || PlantID === null) {
       return res.status(400).json({
-        message: "a unitPlantID is required in the request body.",
+        message: "A PlantID is required in the request body.",
       });
     }
 
-    var unitPlant = await unitPlantRepository.find({
-      where: { UnitPlantID: UnitPlantID },
+    let unitPlant = await unitPlantRepository.findOne({
+      where: { plantID: PlantID },
+      relations: ["unit", "plantType"],
     });
 
     if (!unitPlant) {
       return res.status(404).json({
-        message: "A matching UnitPlantId does not exist in database",
+        message: "A matching PlantID does not exist in database.",
       });
     }
 
-    unitPlant =  GrowthStageLogic.GrowthStageMethods.updatedGrowthStage(unitPlant.creationDate);
-    return res.json(unitPlant);
+    const calculatedGrowthStage =
+      GrowthStageLogic.GrowthStageMethods.updatedGrowthStage(
+        unitPlant.CreationDate
+      );
 
+    if (calculatedGrowthStage !== unitPlant.GrowthStageID) {
+      unitPlant.GrowthStageID = calculatedGrowthStage;
+      unitPlant = await unitPlantRepository.save(unitPlant);
+    }
+
+    const growthStage = await growthStageRepository.findOne({
+      where: { GrowthStageID: unitPlant.GrowthStageID },
+    });
+
+    const response = mapUnitPlantResponse(unitPlant, growthStage);
+
+    return res.status(200).json(response);
   } catch (error) {
     return res.status(500).json({
-      message: "An error occurred while retrieving the unit.",
+      message: "An error occurred while retrieving the unit plant.",
       error: error.message,
     });
   }
@@ -350,7 +388,7 @@ router.delete("/HydroLodge/DeleteUnitPlant", async (req, res) => {
     }
 
     const plant = await unitPlantRepository.findOne({
-      where: { PlantID: PlantID },
+      where: { plantID: PlantID },
     });
 
     if (!plant) {
