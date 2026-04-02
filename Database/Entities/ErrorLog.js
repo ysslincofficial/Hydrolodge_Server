@@ -22,16 +22,5 @@ module.exports = new EntitySchema({
       nullable: false,
     },
   },
-  relations: {
-    userAccount: {
-      type: "many-to-one",
-      target: "UserAccount",
-      joinColumn: {
-        name: "UserAccountID",
-      },
-      nullable: false,
-      onDelete: "NO ACTION",
-    },
-  },
 });
 

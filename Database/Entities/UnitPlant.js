@@ -1,3 +1,4 @@
+// UnitPlant.js
 const { EntitySchema } = require("typeorm");
 
 module.exports = new EntitySchema({
@@ -19,6 +20,10 @@ module.exports = new EntitySchema({
       type: "datetime",
       nullable: false,
     },
+    growthStageID: {
+      type: Number,
+      nullable: false,
+    },
   },
   relations: {
     unitId: {
@@ -30,6 +35,7 @@ module.exports = new EntitySchema({
       nullable: false,
       onDelete: "CASCADE",
     },
+
     plantType: {
       type: "many-to-one",
       target: "PlantType",
@@ -39,5 +45,6 @@ module.exports = new EntitySchema({
       nullable: false,
       onDelete: "NO ACTION",
     },
+
   },
 });

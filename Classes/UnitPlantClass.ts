@@ -4,6 +4,7 @@ export class UnitPlant {
   plantTypeID: number;
   plantID: number | null;
   creationDate: Date;
+  growthStageID: number;
 
   constructor(
     unitID: number,
@@ -46,5 +47,6 @@ export class UnitPlant {
     this.plantTypeID = plantTypeID;
     this.plantID = plantID;
     this.creationDate = creationDate;
+    this.growthStageID = 1;
   }
 }

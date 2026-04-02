@@ -10,9 +10,6 @@ module.exports = { SensorDataMethods};
 async function ExportSensorData() {
     let sensorData = await sensorDataGenerate();
     console.log(sensorData)
-
-
-
     return sensorData;
 }
 
@@ -20,25 +17,23 @@ async function GenerateSensorData(sensorData, UnitId) {
 
     // if no data is passed in, generate new data
     if ((sensorData == null || sensorData == undefined) && (UnitId != null && UnitId != undefined)) {
-        let generatedData = new SensorData();
 
-        generatedData.unitId = UnitId;
-        generatedData.waterLevel = Math.round(Math.random() * (32 - 19 + 1) + 19);
-        generatedData.airTemp = Math.round(Math.random() * (27 - 24 + 1) + 24);
-        generatedData.humidity = Math.round(Math.random() * (90 - 40 + 1) + 40);
-        generatedData.pHLevel = Math.round(Math.random() * (7 - 5 + 1) + 5);
-        generatedData.soilMoisture = Math.round(Math.random() * (40 - 35 + 1) + 35);
+        waterLevel = Math.round(Math.random() * (32 - 19 + 1) + 19);// max 100, min 0
+        airTemp = Math.round(Math.random() * (27 - 24 + 1) + 24);// max 30, min 20
+        humidity = Math.round(Math.random() * (90 - 40 + 1) + 40);
+        pHLevel = Math.round(Math.random() * (7 - 5 + 1) + 5);
+        soilMoisture = Math.round(Math.random() * (40 - 35 + 1) + 35);
 
-        return generatedData;
+        return new SensorData(waterLevel, airTemp, humidity, pHLevel, soilMoisture, UnitId);
 
     } else if ((sensorData != null && sensorData != undefined) && (UnitId != null && UnitId != undefined)) {
         sensorData.unitId = UnitId;
 
-        sensorData.waterLevel = adjustByPercent(sensorData.waterLevel);
-        sensorData.airTemp = adjustByPercent(sensorData.airTemp);
-        sensorData.humidity = adjustByPercent(sensorData.humidity);
-        sensorData.pHLevel = adjustByPercent(sensorData.pHLevel);
-        sensorData.soilMoisture = adjustByPercent(sensorData.soilMoisture);
+        sensorData.waterLevel.sensorData = adjustByPercent(sensorData.waterLevel);
+        sensorData.airTemp.sensorData  = adjustByPercent(sensorData.airTemp);
+        sensorData.humidity.sensorData = adjustByPercent(sensorData.humidity);
+        sensorData.pHLevel.sensorData = adjustByPercent(sensorData.pHLevel);
+        sensorData.soilMoisture.sensorData = adjustByPercent(sensorData.soilMoisture);
 
         return sensorData;
 
@@ -60,6 +55,7 @@ function rng(){
    let x = Math.random() * (0.5 - (-0.5)) + (-0.5);
    return Math.round(x * 10) / 10;
 }
+
 
 
 // Written by Nick, was used for getting the ranges correct

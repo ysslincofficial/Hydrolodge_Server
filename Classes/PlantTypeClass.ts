@@ -1,7 +1,9 @@
+import { GrowthStage } from "./GrowthStageClass";
+
 export class PlantType {
   plantTypeID: number;
   plantName: string;
-  growthStage: string;
+  growthStage: GrowthStage;
   plantDescription: string;
   plantEducationalInfo: string;
 
@@ -10,7 +12,7 @@ export class PlantType {
   constructor(
     plantTypeID: number,
     plantName: string,
-    growthStage: string,
+    growthStage: GrowthStage,
     plantDescription: string,
     plantEducationalInfo: string,
     creationDate: Date = new Date()
@@ -18,15 +20,15 @@ export class PlantType {
 
 
     if (!growthStage) {
-      throw new Error("A plantName is required");
+      throw new Error("A growthStage is required");
     }
 
    if (!plantDescription) {
-      throw new Error("A plantName is required");
+      throw new Error("A plantDescription is required");
     }
 
     if (!plantEducationalInfo) {
-      throw new Error("A plantName is required");
+      throw new Error("A plantEducationalInfo is required");
     }
 
     if (!plantName) {

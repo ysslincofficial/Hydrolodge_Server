@@ -44,16 +44,6 @@ module.exports = new EntitySchema({
       type: "one-to-many",
       target: "Unit",
       inverseSide: "userAccount",
-    },
-    userAccountLogs: {
-      type: "one-to-many",
-      target: "UserAccountLog",
-      inverseSide: "userAccount",
-    },
-    errorLogs: {
-      type: "one-to-many",
-      target: "ErrorLog",
-      inverseSide: "userAccount",
-    },
-  },
+    }
+  }
 });
