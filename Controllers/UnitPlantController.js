@@ -137,21 +137,21 @@ router.get("/HydroLodge/GetUserUnitPlant", async (req, res) => {
 router.get("/HydroLodge/GetUserUnitPlants", async (req, res) => {
   try {
     const unitPlantRepository = AppDataSource.getRepository(UnitPlant);
-    const { UnitId } = req.body;
+    const { UnitID } = req.body;
 
-    if (UnitId === undefined || UnitId === null) {
+    if (UnitID === undefined || UnitID === null) {
       return res.status(400).json({
         message: "a UnitId is required in the request body.",
       });
     }
 
-    var unitPlants = await unitPlantRepository.findAll({
-      where: { unitId: UnitId },
+    var unitPlants = await unitPlantRepository.find({
+      where: { UnitID: UnitID },
     });
 
     if (!unitPlants) {
       return res.status(404).json({
-        message: "A matching UnitId does not exist in database",
+        message: "A matching UnitID does not exist in database",
       });
     }
 
@@ -163,6 +163,41 @@ router.get("/HydroLodge/GetUserUnitPlants", async (req, res) => {
     }
 
     return res.json(unitPlants);
+
+  } catch (error) {
+    return res.status(500).json({
+      message: "An error occurred while retrieving the unit.",
+      error: error.message,
+    });
+  }
+});
+
+// GET /HydroLodge/GetUserUnitPlant
+// expected parameter: int UnitId in body
+// returns a unitplant objects from database with matching unitPlantId, or error
+router.get("/HydroLodge/GetUserUnitPlant", async (req, res) => {
+  try {
+    const unitPlantRepository = AppDataSource.getRepository(UnitPlant);
+    const { UnitPlantID } = req.body;
+
+    if (UnitPlantID === undefined || UnitPlantID === null) {
+      return res.status(400).json({
+        message: "a unitPlantID is required in the request body.",
+      });
+    }
+
+    var unitPlant = await unitPlantRepository.find({
+      where: { UnitPlantID: UnitPlantID },
+    });
+
+    if (!unitPlant) {
+      return res.status(404).json({
+        message: "A matching UnitPlantId does not exist in database",
+      });
+    }
+
+    unitPlant =  GrowthStageLogic.GrowthStageMethods.updatedGrowthStage(unitPlant.creationDate);
+    return res.json(unitPlant);
 
   } catch (error) {
     return res.status(500).json({
