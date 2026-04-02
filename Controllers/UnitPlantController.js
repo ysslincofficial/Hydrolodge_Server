@@ -388,7 +388,7 @@ router.delete("/HydroLodge/DeleteUnitPlant", async (req, res) => {
     }
 
     const plant = await unitPlantRepository.findOne({
-      where: { plantID: PlantID },
+      where: { PlantID: PlantID },
     });
 
     if (!plant) {
