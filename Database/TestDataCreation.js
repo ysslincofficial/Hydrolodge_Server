@@ -16,6 +16,7 @@ async function seedDatabase() {
 
     await AppDataSource.query(`PRAGMA foreign_keys = ON`);
 
+    // Clear child tables first
     await unitPlantRepo.clear();
     await unitRepo.clear();
     await growthStageRepo.clear();
@@ -99,6 +100,9 @@ async function seedDatabase() {
       CreationDate: new Date(),
     });
 
+    // -------------------------
+    // Users
+    // -------------------------
     const user1 = await userRepo.save({
       FirstName: "Alice",
       LastName: "Johnson",
@@ -117,6 +121,10 @@ async function seedDatabase() {
       LastUpdatedDate: new Date(),
     });
 
+    // -------------------------
+    // Units
+    // Note: use userAccount relation, not userAccountID
+    // -------------------------
     const user1Unit1 = await unitRepo.save({
       UnitName: "Alice Kitchen Unit",
       CreationDate: new Date(),
@@ -145,6 +153,10 @@ async function seedDatabase() {
       userAccount: user2,
     });
 
+    // -------------------------
+    // Unit Plants
+    // Note: growthStageID is a plain numeric column in your current schema
+    // -------------------------
     await unitPlantRepo.save([
       {
         PlantName: "Genovese Basil",
