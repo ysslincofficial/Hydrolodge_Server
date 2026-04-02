@@ -132,7 +132,7 @@ router.get("/HydroLodge/GetUserUnitPlant", async (req, res) => {
 });
 
 // POST /HydroLodge/newUnitPlant
-// expected parameters: int UnitID, int PlantTypeID, int GrowthStageID, string PlantName in body
+// expected parameters: int UnitID, int PlantTypeID, string PlantName in body
 // returns the created unitPlant object, or error
 router.post("/HydroLodge/newUnitPlant", async (req, res) => {
   try {
@@ -140,7 +140,7 @@ router.post("/HydroLodge/newUnitPlant", async (req, res) => {
     const unitRepository = AppDataSource.getRepository("Unit");
     const plantTypeRepository = AppDataSource.getRepository("PlantType");
 
-    const { plantID, CreationDate, UnitID, PlantTypeID, GrowthStageID, PlantName } = req.body;
+    const { UnitID, PlantTypeID, PlantName } = req.body;
 
     if (!PlantName || typeof PlantName !== "string") {
       return res.status(400).json({
@@ -160,11 +160,6 @@ router.post("/HydroLodge/newUnitPlant", async (req, res) => {
       });
     }
 
-    if (GrowthStageID === undefined || GrowthStageID === null) {
-      return res.status(400).json({
-        message: "GrowthStageID is required.",
-      });
-    }
 
     const unit = await unitRepository.findOne({
       where: { UnitID: UnitID },
@@ -189,7 +184,7 @@ router.post("/HydroLodge/newUnitPlant", async (req, res) => {
     const newPlant = unitPlantRepository.create({
       PlantName,
       CreationDate: new Date(),
-      GrowthStageID,
+      GrowthStageID : 1,
       PlantTypeID,
       unit,
       plantType,
@@ -230,6 +225,7 @@ router.put("/HydroLodge/UpdateUnitPlantName", async (req, res) => {
 
     const existingPlant = await unitPlantRepository.findOne({
       where: { plantID: PlantID },
+      relations: ["unit", "plantType"],
     });
 
     if (!existingPlant) {
@@ -237,6 +233,8 @@ router.put("/HydroLodge/UpdateUnitPlantName", async (req, res) => {
         message: "Plant not found.",
       });
     }
+
+    console.log("Existing plant before update:", existingPlant);
 
     existingPlant.PlantName = PlantName;
 
@@ -266,7 +264,7 @@ router.delete("/HydroLodge/DeleteUnitPlant", async (req, res) => {
     }
 
     const plant = await unitPlantRepository.findOne({
-      where: { plantID: PlantID },
+      where: { PlantID: PlantID },
     });
 
     if (!plant) {
