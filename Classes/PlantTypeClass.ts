@@ -1,12 +1,21 @@
 import { GrowthStage } from "./GrowthStageClass";
 
+/**
+ * Represents a type of plant with its characteristics and information.
+ */
 export class PlantType {
+  // Unique identifier for the plant type
   plantTypeID: number;
+  // Name of the plant
   plantName: string;
+  // Current growth stage of the plant
   growthStage: GrowthStage;
+  // Description of the plant
   plantDescription: string;
+  // Educational information about the plant
   plantEducationalInfo: string;
 
+  // Date when the plant type was created
   creationDate: Date;
 
   constructor(

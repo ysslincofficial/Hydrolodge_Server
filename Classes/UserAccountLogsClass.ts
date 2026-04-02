@@ -1,9 +1,31 @@
+/**
+ * Represents a log entry for user account changes.
+ * This class stores information about modifications made to user account data.
+ */
 export class UserAccountLog {
+    /**
+     * Unique identifier for the user account
+     */
     userAccountID: number;
+    /**
+     * Unique identifier for the log entry
+     */
     entryID: number;
+    /**
+     * Current value of the account data
+     */
     dataValue: string;
+    /**
+     * Previous value of the account data before modification (optional)
+     */
     previousValue: string | null;
+    /**
+     * Updated value of the account data after modification (optional)
+     */
     updatedValue: string | null;
+    /**
+     * Date and time when the log entry was created
+     */
     creationDate: Date;
 
     constructor(

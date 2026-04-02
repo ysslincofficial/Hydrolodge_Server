@@ -1,10 +1,21 @@
+/**
+ * Represents sensor data for a monitoring unit.
+ * This class stores and processes various sensor readings including water level,
+ * temperature, humidity, pH level, and soil moisture.
+ */
 export class SensorData {
+  // Unique identifier for the monitoring unit
   UnitID: number;
 
+  // Water level sensor reading with status and value
     waterLevel: SensorReading;
+  // Temperature sensor reading with status and value
     temperature: SensorReading;
+  // Humidity sensor reading with status and value
     humidity: SensorReading;
+  // pH level sensor reading with status and value
     phLevel: SensorReading;
+  // Soil moisture sensor reading with status and value
     soilMoisture: SensorReading;
 
     constructor(waterLevel: number, temperature: number, humidity: number, phLevel: number, soilMoisture: number, UnitID: number) {

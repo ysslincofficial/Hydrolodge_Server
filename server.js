@@ -31,16 +31,23 @@ app.get("/Testng", (req, res) => {
 });
 
 
+/**
+ * Asks the user if they want to initialize/reset and seed the database
+ * @returns {Promise<boolean>} A promise that resolves to true if the user confirms, false otherwise
+ */
 function askToSeedDatabase() {
   return new Promise((resolve) => {
+    // Create a readline interface to handle user input
     const rl = readline.createInterface({
       input: process.stdin,
       output: process.stdout,
     });
 
+    // Prompt the user for confirmation
     rl.question(
       "Do you want to initialize/reset and seed the database? (y/yes to confirm, N to skip): ",
       (answer) => {
+        // Close the readline interface after getting the answer
         rl.close();
 
         const normalized = answer.trim().toLowerCase();
@@ -52,6 +59,10 @@ function askToSeedDatabase() {
 
 
 
+/**
+ * Function to start the server and initialize the database
+ * Handles database initialization, optional seeding, and server startup
+ */
 async function startServer() {
   try {
     await AppDataSource.initialize();

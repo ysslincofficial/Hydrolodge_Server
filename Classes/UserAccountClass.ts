@@ -1,12 +1,23 @@
 import valid from "validator";
 
+/**
+ * Represents a user account with various personal and authentication details.
+ * This class handles the creation and validation of user account information.
+ */
 export class UserAccount {
+    // Unique identifier for the user account
     userAccountID: number| null
+    // User's first name
     firstName: string;
+    // User's last name
     lastName: string;
+    // User's email address for communication and authentication
     emailAddress: string;
+    // Password for account authentication
     accountPassword: string;
+    // Date when the account was created
     creationDate: Date;
+    // Date when the account was last updated
     lastUpdatedDate: Date;
 
     constructor(
