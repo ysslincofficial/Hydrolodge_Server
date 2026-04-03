@@ -3,8 +3,6 @@ const router = express.Router();
 
 const AppDataSource = require("../Database/DatabaseCreation");
 const Unit = require("../Database/Entities/Unit");
-
-
 const { SensorDataMethods } = require("../Logic/SensorData");
 
 // POST /HydroLodge/newUnit
@@ -214,25 +212,32 @@ router.delete("/HydroLodge/DeleteUnit", async (req, res) => {
   }
 });
 
-// GET /HydroLodge/UnitSensorData
+// POST /HydroLodge/UnitSensorData
 // expected parameter: SensorData object, or null, and int UnitID in body
 // returns a SensorData object, or error
-router.get("/HydroLodge/UnitSensorData", async (req, res) => {
+router.post("/HydroLodge/UnitSensorData", async (req, res) => {
   try {
-    const { SensorData,UnitID } = req.body;
+    const { SensorData, UnitID } = req.body || {};
 
-    if ((SensorData != undefined || SensorData != null) && (SensorData.unitID != UnitID)) {
-      SensorData = null;
-    } 
+    if (UnitID == null) {
+      return res.status(400).json({
+        message: "UnitID is required.",
+      });
+    }
 
-    var generatedData = await SensorDataMethods.GenerateSensorData(SensorData, UnitID);
+    console.log("Received SensorData:", SensorData);
+
+    if (SensorData != null && SensorData.UnitID != null && SensorData.UnitID !== UnitID) {
+      return res.status(400).json({
+        message: "UnitID provided in body does not match UnitID in SensorData object.",
+      });
+    }
+
+    const generatedData = await SensorDataMethods.GenerateSensorData(SensorData, UnitID);
 
     console.log("Generated Sensor Data:", generatedData);
 
     return res.status(200).json(generatedData);
-
-
-
   } catch (error) {
     return res.status(500).json({
       message: "An error occurred while trying to get the unit's sensor data.",
