@@ -3,6 +3,7 @@ const router = express.Router();
 
 const AppDataSource = require("../Database/DatabaseCreation");
 const UserAccount = require("../Database//Entities/UserAccount");
+const HashingLogic = require("../Logic/PasswordHashing");
 
 function mapUserAccountResponse(user) {
   return {
@@ -30,15 +31,17 @@ router.post("/HydroLodge/newUser", async (req, res) => {
 
     const accountCreationDate = new Date();
 
-    const newUser = userAccountRepository.create({
+    var newUser = userAccountRepository.create({
       ...userData,
       CreationDate: accountCreationDate,
       LastUpdatedDate: accountCreationDate,
     });
 
+    newUser.AccountPassword = await HashingLogic.HashPassword(newUser.AccountPassword);
+
     var savedUser = await userAccountRepository.save(newUser);
 
-    return res.status(200).json(mapUserAccountResponse(savedUser));
+    return res.status(201).json(mapUserAccountResponse(savedUser));
 
   } catch (error) {
     console.error("Error creating user account:", error);
@@ -141,6 +144,8 @@ router.put("/HydroLodge/UpdateUserAccount", async (req, res) => {
       existingUser.EmailAddress = EmailAddress;
     }
 
+    existingUser.LastUpdatedDate = new Date();
+
     // Save updated entity
     var updatedUser = await userAccountRepository.save(existingUser);
 
@@ -181,7 +186,7 @@ router.delete("/HydroLodge/DeleteUserAccount", async (req, res) => {
 
     await userAccountRepository.remove(user);
 
-    return res.status(201).json({
+    return res.status(204).json({
       message: "UserAccount deleted successfully.",
     });
 
@@ -237,8 +242,10 @@ router.put("/HydroLodge/UpdateUserPassword", async (req, res) => {
       });
     }
 
+    existingUser.LastUpdatedDate = new Date();
+
     // Update password
-    existingUser.AccountPassword = AccountPassword.trim();
+    existingUser.AccountPassword = await HashingLogic.HashPassword(AccountPassword);
 
     // Save updated entity
     const updatedUser = await userAccountRepository.save(existingUser);
@@ -252,6 +259,83 @@ router.put("/HydroLodge/UpdateUserPassword", async (req, res) => {
     });
   }
 });
+
+
+// POST /HydroLodge/Login
+// expected parameter: UserAccountID and AccountPassword in body
+// returns updated UserAccount object, or error
+router.post("/HydroLodge/Login", async (req, res) => {
+  try {
+    const userAccountRepository = AppDataSource.getRepository(UserAccount);
+    const { EmailAddress, AccountPassword } = req.body || {};
+
+    // Validate EmailAddress
+    if (
+      EmailAddress === undefined ||
+      EmailAddress === null ||
+      typeof EmailAddress !== "string" ||
+      EmailAddress.trim().length === 0
+    ) {
+      return res.status(400).json({
+        message: "A valid EmailAddress is required in the request body.",
+      });
+    }
+
+    //console.log("Login attempt for email:", EmailAddress);
+
+    // Validate AccountPassword
+    if (
+      AccountPassword === undefined ||
+      AccountPassword === null ||
+      typeof AccountPassword !== "string" ||
+      AccountPassword.trim().length < 6
+    ) {
+      return res.status(400).json({
+        message: "A valid AccountPassword must be provided",
+      });
+    }
+
+    //console.log("Password provided:", AccountPassword);
+
+    // Get existing user
+    const existingUser = await userAccountRepository.findOne({
+      where: { EmailAddress: EmailAddress },
+    });
+
+    if (!existingUser) {
+      return res.status(404).json({
+        message: "Invalid Email Address or password.",
+      });
+    }
+
+    //console.log("User found for email:", EmailAddress);
+    //console.log("Stored hashed password:", existingUser.AccountPassword);
+    //console.log("User account ID:", existingUser.UserAccountID);
+
+    // Check password
+    const isPasswordValid = await HashingLogic.VerifyPassword(AccountPassword, existingUser.AccountPassword);
+
+    if (!isPasswordValid) {
+      return res.status(404).json({
+        message: "Invalid Email Address or password.",
+      });
+    }
+
+    //console.log("Password valid for user:", EmailAddress, " return: ", isPasswordValid);
+
+    const responseUser =  { UserAccountID: existingUser.UserAccountID,};
+    return res.status(201).json(responseUser);
+
+  } catch (error) {
+
+    return res.status(500).json({
+      message: "Invalid Emai lAddress or password.",
+      error: error.message,
+    });
+  }
+});
+
+
 
 module.exports = router;
 

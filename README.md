@@ -14,7 +14,7 @@ npm install
 
 it should look like below (subject to change)
 
-added 284 packages, and audited 285 packages in 11s
+added 287 packages, and audited 288 packages in 11s
 
 62 packages are looking for funding
   run `npm fund` for details
@@ -28,6 +28,7 @@ npm install reflect-metadata
 npm install express
 npm install typeorm
 npm install sqlite3
+npm install bcrypt
 
 3: open project in VScode
 4: open a command prompt in the folder and run "node server.js"
