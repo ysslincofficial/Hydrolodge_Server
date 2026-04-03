@@ -14,7 +14,7 @@ async function GenerateSensorData(sensorData, UnitID) {
         const waterLevel = Math.round(Math.random() * (32 - 19 + 1) + 19);
         const temperature = Math.round(Math.random() * (27 - 24 + 1) + 24);
         const humidity = Math.round(Math.random() * (90 - 40 + 1) + 40);
-        const phLevel = Math.round(Math.random() * (7 - 5 + 1) + 5);
+        const phLevel = (Math.random() * (7 - 5) + 5).toFixed(1);
         const soilMoisture = Math.round(Math.random() * (40 - 35 + 1) + 35);
 
         return new SensorData(
@@ -30,11 +30,11 @@ async function GenerateSensorData(sensorData, UnitID) {
     if (sensorData != null && UnitID != null) {
         console.log("Existing sensor data found, adjusting values for UnitID:", UnitID);
 
-        const waterLevel = adjustByPercent(sensorData.waterLevel.sensorData);
-        const temperature = adjustByPercent(sensorData.temperature.sensorData);
-        const humidity = adjustByPercent(sensorData.humidity.sensorData);
-        const phLevel = adjustByPercent(sensorData.phLevel.sensorData);
-        const soilMoisture = adjustByPercent(sensorData.soilMoisture.sensorData);
+        const waterLevel = adjustByPercent(sensorData.waterLevel.sensorData).toFixed(0);
+        const temperature = adjustByPercent(sensorData.temperature.sensorData).toFixed(0);
+        const humidity = adjustByPercent(sensorData.humidity.sensorData).toFixed(0);
+        const phLevel = adjustByPercent(sensorData.phLevel.sensorData).toFixed(1);
+        const soilMoisture = adjustByPercent(sensorData.soilMoisture.sensorData).toFixed(0);
 
         console.log("Adjusted Sensor Data:", {
             waterLevel,
@@ -62,11 +62,8 @@ async function GenerateSensorData(sensorData, UnitID) {
 }
 
 function adjustByPercent(value) {
-    return Math.round(
-        value * (1 + (Math.random() < 0.5 ? -1 : 1) * (Math.random() * 4 + 1) / 100)
-    );
+    return value * (1 + (Math.random() < 0.5 ? -1 : 1) * (Math.random() * 4 + 1) / 100);
 }
-
 /**
  * Represents sensor data for a monitoring unit.
  * This class stores and processes various sensor readings including water level,
