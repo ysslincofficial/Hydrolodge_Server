@@ -206,7 +206,7 @@ router.delete("/HydroLodge/DeleteUserAccount", async (req, res) => {
 router.put("/HydroLodge/UpdateUserPassword", async (req, res) => {
   try {
     const userAccountRepository = AppDataSource.getRepository(UserAccount);
-    const { UserAccountID, AccountPassword } = req.body || {};
+    const { UserAccountID, AccountPassword ,newPassword } = req.body || {};
 
     // Validate UserAccountID
     if (
@@ -231,10 +231,29 @@ router.put("/HydroLodge/UpdateUserPassword", async (req, res) => {
       });
     }
 
+        // Validate newPassword
+    if (
+      newPassword === undefined ||
+      newPassword === null ||
+      typeof newPassword !== "string" ||
+      newPassword.trim().length < 6
+    ) {
+      return res.status(400).json({
+        message: "A valid newPassword must be provided (minimum 6 characters).",
+      });
+    }
+
+        
+    console.log("replacement password:", newPassword);
+
     // Get existing user
     const existingUser = await userAccountRepository.findOne({
       where: { UserAccountID: UserAccountID },
     });
+
+
+
+    
 
     if (!existingUser) {
       return res.status(404).json({
@@ -242,10 +261,25 @@ router.put("/HydroLodge/UpdateUserPassword", async (req, res) => {
       });
     }
 
+    if (AccountPassword === newPassword) {
+      return res.status(400).json({
+        message: "New password must be different from the current password.",
+      });
+    }
+
+    // Check current password
+    const isPasswordValid = await HashingLogic.VerifyPassword(AccountPassword, existingUser.AccountPassword);
+
+    if (!isPasswordValid) {
+      return res.status(404).json({
+        message: "Invalid current password.",
+      });
+    }
+
     existingUser.LastUpdatedDate = new Date();
 
     // Update password
-    existingUser.AccountPassword = await HashingLogic.HashPassword(AccountPassword);
+    existingUser.AccountPassword = await HashingLogic.HashPassword(newPassword);
 
     // Save updated entity
     const updatedUser = await userAccountRepository.save(existingUser);
