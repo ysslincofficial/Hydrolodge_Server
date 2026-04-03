@@ -52,7 +52,7 @@ router.post("/HydroLodge/NewUnit", async (req, res) => {
 
     const savedUnit = await unitRepository.save(newUnit);
 
-    return res.status(200).json(savedUnit);
+    return res.status(201).json(savedUnit);
 
   } catch (error) {
     console.error("Error creating unit:", error);
@@ -200,7 +200,7 @@ router.delete("/HydroLodge/DeleteUnit", async (req, res) => {
 
     await unitRepository.remove(unit);
 
-    return res.status(200).json({
+    return res.status(204).json({
       message: "Unit deleted successfully.",
     });
 
@@ -237,7 +237,7 @@ router.post("/HydroLodge/UnitSensorData", async (req, res) => {
 
     console.log("Generated Sensor Data:", generatedData);
 
-    return res.status(200).json(generatedData);
+    return res.status(201).json(generatedData);
   } catch (error) {
     return res.status(500).json({
       message: "An error occurred while trying to get the unit's sensor data.",

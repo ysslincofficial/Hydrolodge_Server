@@ -306,7 +306,7 @@ router.post("/HydroLodge/newUnitPlant", async (req, res) => {
 
     const savedPlant = await unitPlantRepository.save(newPlant);
 
-    return res.status(200).json(mapUnitPlantResponse(savedPlant));
+    return res.status(201).json(mapUnitPlantResponse(savedPlant));
   } catch (error) {
     console.error("Error creating UnitPlant:", error);
 
@@ -399,7 +399,7 @@ router.delete("/HydroLodge/DeleteUnitPlant", async (req, res) => {
 
     await unitPlantRepository.remove(plant);
 
-    return res.status(200).json({
+    return res.status(204).json({
       message: "Plant deleted successfully.",
     });
   } catch (error) {
