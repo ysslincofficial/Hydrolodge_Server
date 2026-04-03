@@ -12,7 +12,7 @@ install instructions
 
 npm install
 
-it should look like below
+it should look like below (subject to change)
 
 added 284 packages, and audited 285 packages in 11s
 

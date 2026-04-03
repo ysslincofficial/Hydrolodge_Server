@@ -4,33 +4,22 @@ module.exports = new EntitySchema({
   name: "ErrorLog",
   tableName: "ErrorLogs",
   columns: {
-    errorLogID: {
+    ErrorLogID: {
       type: Number,
       primary: true,
       generated: "increment",
     },
-    timeOfError: {
+    TimeOfError: {
       type: "datetime",
       nullable: false,
     },
-    errorCode: {
+    ErrorCode: {
       type: Number,
       nullable: false,
     },
-    errorDescription: {
+    ErrorDescription: {
       type: "varchar",
       nullable: false,
-    },
-  },
-  relations: {
-    userAccount: {
-      type: "many-to-one",
-      target: "UserAccount",
-      joinColumn: {
-        name: "UserAccountID",
-      },
-      nullable: false,
-      onDelete: "NO ACTION",
     },
   },
 });

@@ -6,6 +6,7 @@ const PlantType = require("./Entities/PlantType");
 const UserAccountLog = require("./Entities/UserAccountLog");
 const ErrorLog = require("./Entities/ErrorLog");
 const UnitPlant = require("./Entities/UnitPlant");
+const GrowthStage = require("./Entities/GrowthStage");
 
 const AppDataSource = new DataSource({
   type: "sqlite",
@@ -19,6 +20,7 @@ const AppDataSource = new DataSource({
     UserAccountLog,
     ErrorLog,
     UnitPlant,
+    GrowthStage
   ],
 });
 

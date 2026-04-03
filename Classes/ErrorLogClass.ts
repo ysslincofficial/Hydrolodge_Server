@@ -1,8 +1,32 @@
+/**
+ * Represents an error log entry in the system.
+ * This class stores information about errors that occur during application runtime.
+ */
 export class ErrorLog {
+  /**
+   * Unique identifier for the error log entry.
+   * Can be null when creating a new entry before it's persisted to the database.
+   */
   ErrorLogID: number | null;
+  /**
+   * Error code that identifies the type of error.
+   * Must be a valid integer and cannot be null.
+   */
   ErrorCode: number;
+  /**
+   * Detailed description of the error.
+   * Provides human-readable information about what went wrong.
+   */
   ErrorDescription: string;
+  /**
+   * Timestamp when the error occurred.
+   * Defaults to the current date and time if not specified.
+   */
   TimeOfError: Date;
+  /**
+   * Identifier of the user account associated with the error.
+   * Must be a valid integer and cannot be null.
+   */
   userAccountID: number;
 
   constructor(

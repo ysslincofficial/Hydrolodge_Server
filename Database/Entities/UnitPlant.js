@@ -1,22 +1,35 @@
+// UnitPlant.js
 const { EntitySchema } = require("typeorm");
 
 module.exports = new EntitySchema({
   name: "UnitPlant",
   tableName: "UnitPlants",
   columns: {
-    plantId: {
-      name: "PlantId",
+    PlantID: {
+      name: "PlantID",
       type: Number,
       primary: true,
       generated: "increment",
     },
-    plantName: {
+    PlantName: {
       type: "varchar",
       length: 255,
       nullable: false,
     },
-    creationDate: {
+    CreationDate: {
       type: "datetime",
+      nullable: false,
+    },
+    GrowthStageID: {
+      type: Number,
+      nullable: false,
+    },
+    PlantTypeID: {
+      type: Number,
+      nullable: false,
+    },
+      UnitID: {
+      type: Number,
       nullable: false,
     },
   },
@@ -28,8 +41,9 @@ module.exports = new EntitySchema({
         name: "UnitID",
       },
       nullable: false,
-      onDelete: "NO ACTION",
+      onDelete: "CASCADE",
     },
+
     plantType: {
       type: "many-to-one",
       target: "PlantType",
@@ -39,5 +53,6 @@ module.exports = new EntitySchema({
       nullable: false,
       onDelete: "NO ACTION",
     },
+
   },
 });

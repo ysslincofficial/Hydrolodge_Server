@@ -1,12 +1,23 @@
 import valid from "validator";
 
+/**
+ * Represents a user account with various personal and authentication details.
+ * This class handles the creation and validation of user account information.
+ */
 export class UserAccount {
+    // Unique identifier for the user account
     userAccountID: number| null
+    // User's first name
     firstName: string;
+    // User's last name
     lastName: string;
+    // User's email address for communication and authentication
     emailAddress: string;
+    // Password for account authentication
     accountPassword: string;
+    // Date when the account was created
     creationDate: Date;
+    // Date when the account was last updated
     lastUpdatedDate: Date;
 
     constructor(
@@ -27,15 +38,15 @@ export class UserAccount {
             throw new Error("A last name is required");
         }
 
-        if ( emailAddress == null || valid.isEmail(emailAddress)) {
-            throw new Error("A first name is required");
+        if ( emailAddress == null || !valid.isEmail(emailAddress)) {
+            throw new Error("A valid email address is required");
         }
 
         if (accountPassword == null) {
-            throw new Error("A last name is required");
+            throw new Error("A password is required");
         }
 
-        if (!Number.isInteger(userAccountID)) {
+        if (userAccountID !== null && !Number.isInteger(userAccountID)) {
             throw new Error("userAccountID must be an integer");
         }
 

@@ -1,9 +1,14 @@
+/**
+ * Represents a plant unit in a planting system.
+ * This class manages the properties and validation of plant units.
+ */
 export class UnitPlant {
-  unitID: number;
-  plantName: string;
-  plantTypeID: number;
-  plantID: number | null;
-  creationDate: Date;
+  unitID: number; // Unique identifier for the unit
+  plantName: string; // Name of the plant
+  plantTypeID: number; // Type identifier for the plant
+  plantID: number | null; // Specific identifier for the plant instance, can be null
+  creationDate: Date; // Date when the plant unit was created
+  growthStageID: number; // Current growth stage of the plant, defaults to 1
 
   constructor(
     unitID: number,
@@ -46,5 +51,6 @@ export class UnitPlant {
     this.plantTypeID = plantTypeID;
     this.plantID = plantID;
     this.creationDate = creationDate;
+    this.growthStageID = 1;
   }
 }

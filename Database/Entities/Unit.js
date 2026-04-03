@@ -4,18 +4,22 @@ module.exports = new EntitySchema({
   name: "Unit",
   tableName: "Units",
   columns: {
-    unitID: {
+    UnitID: {
       type: Number,
       primary: true,
       generated: "increment",
     },
-    unitName: {
+    UnitName: {
       type: "varchar",
       length: 255,
       nullable: false,
     },
-    creationDate: {
+    CreationDate: {
       type: "datetime",
+      nullable: false,
+    },
+      UserAccountID: {
+      type: Number,
       nullable: false,
     },
   },
@@ -27,7 +31,7 @@ module.exports = new EntitySchema({
         name: "UserAccountID",
       },
       nullable: true,
-      onDelete: "NO ACTION",
+      onDelete: "CASCADE",
     },
     unitPlants: {
       type: "one-to-many",

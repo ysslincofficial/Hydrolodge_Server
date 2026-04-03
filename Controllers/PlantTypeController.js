@@ -5,6 +5,8 @@ const AppDataSource = require("../Database/DatabaseCreation");
 const PlantType = require("../Database/Entities/PlantType");
 
 // GET /HydroLodge/PlantType/:plantTypeID
+// expected parameter: int plantTypeID in URL
+// returns a plantType object from database with matching plantTypeID, or error
 router.get("/HydroLodge/PlantType/:plantTypeID", async (req, res) => {
   try {
     const plantTypeRepository = AppDataSource.getRepository(PlantType);
@@ -18,7 +20,7 @@ router.get("/HydroLodge/PlantType/:plantTypeID", async (req, res) => {
     }
 
     const plantType = await plantTypeRepository.findOne({
-      where: { plantTypeID: parseInt(plantTypeID) },
+      where: { PlantTypeID: parseInt(plantTypeID) },
     });
 
     if (!plantType) {

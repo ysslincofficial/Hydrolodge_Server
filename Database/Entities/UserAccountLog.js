@@ -4,37 +4,26 @@ module.exports = new EntitySchema({
   name: "UserAccountLog",
   tableName: "UserAccountLogs",
   columns: {
-    entryID: {
+    EntryID: {
       type: Number,
       primary: true,
       generated: "increment",
     },
-    dataValue: {
+    DataValue: {
       type: "varchar",
       nullable: true,
     },
-    previousValue: {
+    PreviousValue: {
       type: "varchar",
       nullable: true,
     },
-    updatedValue: {
+    UpdatedValue: {
       type: "varchar",
       nullable: true,
     },
-    creationDate: {
+    CreationDate: {
       type: "datetime",
       nullable: false,
-    },
-  },
-  relations: {
-    userAccount: {
-      type: "many-to-one",
-      target: "UserAccount",
-      joinColumn: {
-        name: "UserAccountID",
-      },
-      nullable: false,
-      onDelete: "NO ACTION",
     },
   },
 });

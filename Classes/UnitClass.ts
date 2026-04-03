@@ -1,8 +1,11 @@
+/**
+ * Represents a Unit with various properties and validation
+ */
 export class Unit {
-  unitID: number | null;
-  unitName: string;
-  creationDate: Date;
-  userAccountID: number;
+  unitID: number | null;      // Unique identifier for the unit, can be null when creating a new unit
+  unitName: string;           // Name of the unit, required field
+  creationDate: Date;        // Date when the unit was created
+  userAccountID: number;      // ID of the user account associated with the unit
 
   constructor(
     unitName: string,
