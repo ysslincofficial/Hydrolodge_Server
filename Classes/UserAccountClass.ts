@@ -1,5 +1,4 @@
-import valid from "validator";
-
+const validator = require("validator");
 /**
  * Represents a user account with various personal and authentication details.
  * This class handles the creation and validation of user account information.
@@ -38,7 +37,7 @@ export class UserAccount {
             throw new Error("A last name is required");
         }
 
-        if ( emailAddress == null || !valid.isEmail(emailAddress)) {
+        if ( emailAddress == null || !validator.isEmail(emailAddress)) {
             throw new Error("A valid email address is required");
         }
 
