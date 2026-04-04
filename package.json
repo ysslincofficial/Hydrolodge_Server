@@ -12,6 +12,7 @@
     "npm": "11.9.0"
   },
   "dependencies": {
+    "bcrypt": "^6.0.0",
     "express": "^5.2.1",
     "reflect-metadata": "^0.2.2",
     "sqlite": "^5.1.1",
