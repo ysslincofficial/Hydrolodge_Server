@@ -39,4 +39,30 @@ router.get("/HydroLodge/PlantType/:plantTypeID", async (req, res) => {
   }
 });
 
+// GET /HydroLodge/GetPlantTypes
+// returns all plant types with PlantTypeID and PlantName
+router.get("/HydroLodge/GetPlantTypes", async (req, res) => {
+  try {
+    const plantTypeRepository = AppDataSource.getRepository(PlantType);
+
+    const plantTypes = await plantTypeRepository.find({
+      select: ["PlantTypeID", "PlantName"], // only return needed fields
+    });
+
+    if (!plantTypes || plantTypes.length === 0) {
+      return res.status(404).json({
+        message: "No plant types found.",
+      });
+    }
+
+    return res.status(200).json(plantTypes);
+
+  } catch (error) {
+    return res.status(500).json({
+      message: "An error occurred while retrieving plant types.",
+      error: error.message,
+    });
+  }
+});
+
 module.exports = router;

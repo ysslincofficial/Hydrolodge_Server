@@ -131,6 +131,57 @@ router.get("/HydroLodge/GetUserUnitPlants", async (req, res) => {
   }
 });
 
+// GET /HydroLodge/GetUserUnitPlant
+// expected parameter: int PlantID in body
+// returns a unitplant object from database with matching PlantID, or error
+// GET /HydroLodge/GetUserUnitPlant
+router.get("/HydroLodge/GetUserUnitPlant", async (req, res) => {
+  try {
+    const unitPlantRepository = AppDataSource.getRepository(UnitPlant);
+    const growthStageRepository = AppDataSource.getRepository("GrowthStage");
+    const { PlantID } = req.body;
+
+    if (PlantID === undefined || PlantID === null) {
+      return res.status(400).json({
+        message: "A PlantID is required in the request body.",
+      });
+    }
+
+    let unitPlant = await unitPlantRepository.findOne({
+      where: { PlantID: PlantID },
+      relations: ["unit", "plantType"],
+    });
+
+    if (!unitPlant) {
+      return res.status(404).json({
+        message: "A matching PlantID does not exist in database.",
+      });
+    }
+
+    const calculatedGrowthStage =
+      GrowthStageLogic.GrowthStageMethods.updatedGrowthStage(
+        unitPlant.CreationDate
+      );
+
+    if (calculatedGrowthStage !== unitPlant.GrowthStageID) {
+      unitPlant.GrowthStageID = calculatedGrowthStage;
+      unitPlant = await unitPlantRepository.save(unitPlant);
+    }
+
+    const growthStage = await growthStageRepository.findOne({
+      where: { GrowthStageID: unitPlant.GrowthStageID },
+    });
+
+    const response = mapUnitPlantResponse(unitPlant, growthStage);
+
+    return res.status(200).json(response);
+  } catch (error) {
+    return res.status(500).json({
+      message: "An error occurred while retrieving the unit plant.",
+      error: error.message,
+    });
+  }
+});
 
 // POST /HydroLodge/newUnitPlant
 // expected parameters: int UnitID, int PlantTypeID, string PlantName in body
@@ -193,7 +244,7 @@ router.post("/HydroLodge/newUnitPlant", async (req, res) => {
 
     const savedPlant = await unitPlantRepository.save(newPlant);
 
-    return res.status(200).json(mapUnitPlantResponse(savedPlant));
+    return res.status(201).json(mapUnitPlantResponse(savedPlant));
   } catch (error) {
     console.error("Error creating UnitPlant:", error);
 
@@ -286,7 +337,7 @@ router.delete("/HydroLodge/DeleteUnitPlant", async (req, res) => {
 
     await unitPlantRepository.remove(plant);
 
-    return res.status(200).json({
+    return res.status(204).json({
       message: "Plant deleted successfully.",
     });
   } catch (error) {
