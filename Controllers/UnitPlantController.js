@@ -34,7 +34,7 @@ router.get("/HydroLodge/GetUserUnitPlant", async (req, res) => {
     }
 
     let unitPlant = await unitPlantRepository.findOne({
-      where: { plantID: PlantID },
+      where: { PlantID: PlantID },
       relations: ["unit", "plantType"],
     });
 
