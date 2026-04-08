@@ -1,5 +1,6 @@
 require("reflect-metadata");
 const express = require("express");
+const cors = require("cors");
 const http = require("http");
 const readline = require("readline");
 
@@ -13,10 +14,11 @@ const PlantTypeController = require("./Controllers/PlantTypeController");
 const WordpressController = require("./Controllers/External APIs/WordpressController");
 
 const app = express();
-const hostname = "localhost";
+const hostname = "0.0.0.0";
 const port = 3000;
 
 app.use(express.json());
+app.use(cors());
 
 app.use(UserAccountController);
 app.use(UnitController);
