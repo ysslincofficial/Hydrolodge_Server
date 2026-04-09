@@ -312,7 +312,7 @@ router.post("/HydroLodge/Login", async (req, res) => {
       EmailAddress.trim().length === 0
     ) {
       return res.status(400).json({
-        message: "A valid EmailAddress is required in the request body.",
+        message: "Please enter a valid email address.",
       });
     }
 
@@ -326,7 +326,7 @@ router.post("/HydroLodge/Login", async (req, res) => {
       AccountPassword.trim().length < 6
     ) {
       return res.status(400).json({
-        message: "A valid AccountPassword must be provided",
+        message: "Please enter a valid password",
       });
     }
 
@@ -364,7 +364,7 @@ router.post("/HydroLodge/Login", async (req, res) => {
   } catch (error) {
 
     return res.status(500).json({
-      message: "Invalid Emai lAddress or password.",
+      message: "Invalid Email Address or password.",
       error: error.message,
     });
   }
