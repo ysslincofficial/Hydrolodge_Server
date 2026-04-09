@@ -233,6 +233,7 @@ async function seedDatabase() {
         TimeOfError: new Date(),
         ErrorCode: 1001,
         ErrorDescription: "Sample seeded error log entry.",
+        UserAccountID: user1.UserAccountID,
       },
     ]);
 

@@ -4,6 +4,7 @@ const router = express.Router();
 const AppDataSource = require("../Database/DatabaseCreation");
 const Unit = require("../Database/Entities/Unit");
 const { SensorDataMethods } = require("../Logic/SensorData");
+const { LogError } = require("../Logic/LoggingLogic");
 
 // POST /HydroLodge/newUnit
 // expected parameters: int userAccountId, string unitName in body
@@ -15,37 +16,50 @@ router.post("/HydroLodge/NewUnit", async (req, res) => {
 
     const { unitID, creationDate, UserAccountID,UnitName, ...unitData } = req.body;
 
-    // Validate required field
-    if (!UserAccountID) {
-      return res.status(400).json({
-        message: "UserAccountID is required.",
-      });
+    if (!UserAccountID || !Number.isInteger(UserAccountID) || UserAccountID < 1) {
+      return LogError(
+        res,
+        "UserAccountID",
+        UserAccountID ?? null,
+        400,
+        "UserAccountID is required to create a new unit."
+      );
     }
 
-    // Find the related user
     const user = await userRepository.findOne({
       where: { UserAccountID: UserAccountID },
     });
 
     if (!user) {
-      return res.status(404).json({
-        message: "UserAccount not found.",
-      });
+      return LogError(
+        res,
+        "UserAccountID",
+        UserAccountID,
+        404,
+        "UserAccount not found."
+      );
     }
 
-    // Validate unitName
-    if (UnitName === undefined || UnitName === null || typeof UnitName !== "string" ||UnitName.trim() === "") {
-      return res.status(400).json({
-        message: "A valid UnitName is required.",
-      });
+    if (
+      UnitName === undefined ||
+      UnitName === null ||
+      typeof UnitName !== "string" ||
+      UnitName.trim() === ""
+    ) {
+      return LogError(
+        res,
+        "UserAccountID",
+        UserAccountID,
+        400,
+        "A valid UnitName is required."
+      );
     }
-
 
     const unitCreationDate = new Date();
 
     const newUnit = unitRepository.create({
       ...unitData,
-      UnitName: UnitName.trim(), 
+      UnitName: UnitName.trim(),
       UserAccountID: UserAccountID,
       CreationDate: unitCreationDate,
     });
@@ -57,10 +71,13 @@ router.post("/HydroLodge/NewUnit", async (req, res) => {
   } catch (error) {
     console.error("Error creating unit:", error);
 
-    return res.status(500).json({
-      message: "An error occurred while creating the unit.",
-      error: error.message,
-    });
+    return LogError(
+      res,
+      "UserAccountController",
+      req.body?.UserAccountID ?? null,
+      500,
+      "An error occurred while creating the unit."
+    );
   }
 });
 
