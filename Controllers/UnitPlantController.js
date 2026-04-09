@@ -17,68 +17,6 @@ function mapUnitPlantResponse(plant, growthStage) {
   };
 }
 
-// GET /HydroLodge/GetUserUnitPlants
-// expected parameter: int UnitID in body
-// returns an array of unitplant objects from database with matching UnitID, or error
-// GET /HydroLodge/GetUserUnitPlants
-router.get("/HydroLodge/GetUserUnitPlants", async (req, res) => {
-  try {
-    const unitPlantRepository = AppDataSource.getRepository(UnitPlant);
-    const growthStageRepository = AppDataSource.getRepository("GrowthStage");
-    const { UnitID } = req.body;
-
-    if (UnitID === undefined || UnitID === null) {
-      return res.status(400).json({
-        message: "A UnitID is required in the request body.",
-      });
-    }
-
-    let unitPlants = await unitPlantRepository.find({
-      where: {
-        unit: {
-          UnitID: UnitID,
-        },
-      },
-      relations: ["unit", "plantType"],
-    });
-
-    if (!unitPlants || unitPlants.length === 0) {
-      return res.status(404).json({
-        message: "A matching UnitID does not exist in database.",
-      });
-    }
-
-    const response = [];
-
-    for (let i = 0; i < unitPlants.length; i++) {
-      let plant = unitPlants[i];
-
-      const calculatedGrowthStage =
-        GrowthStageLogic.GrowthStageMethods.updatedGrowthStage(
-          plant.CreationDate
-        );
-
-      if (calculatedGrowthStage !== plant.GrowthStageID) {
-        plant.GrowthStageID = calculatedGrowthStage;
-        plant = await unitPlantRepository.save(plant);
-      }
-
-      const growthStage = await growthStageRepository.findOne({
-        where: { GrowthStageID: plant.GrowthStageID },
-      });
-
-      response.push(mapUnitPlantResponse(plant, growthStage));
-    }
-
-    return res.status(200).json(response);
-  } catch (error) {
-    return res.status(500).json({
-      message: "An error occurred while retrieving the unit plants.",
-      error: error.message,
-    });
-  }
-});
-
 // GET /HydroLodge/GetUserUnitPlant
 // expected parameter: int PlantID in body
 // returns a unitplant object from database with matching PlantID, or error
@@ -96,7 +34,7 @@ router.get("/HydroLodge/GetUserUnitPlant", async (req, res) => {
     }
 
     let unitPlant = await unitPlantRepository.findOne({
-      where: { plantID: PlantID },
+      where: { PlantID: PlantID },
       relations: ["unit", "plantType"],
     });
 
@@ -210,7 +148,7 @@ router.get("/HydroLodge/GetUserUnitPlant", async (req, res) => {
     }
 
     let unitPlant = await unitPlantRepository.findOne({
-      where: { plantID: PlantID },
+      where: { PlantID: PlantID },
       relations: ["unit", "plantType"],
     });
 
@@ -306,7 +244,7 @@ router.post("/HydroLodge/newUnitPlant", async (req, res) => {
 
     const savedPlant = await unitPlantRepository.save(newPlant);
 
-    return res.status(200).json(mapUnitPlantResponse(savedPlant));
+    return res.status(201).json(mapUnitPlantResponse(savedPlant));
   } catch (error) {
     console.error("Error creating UnitPlant:", error);
 
@@ -399,7 +337,7 @@ router.delete("/HydroLodge/DeleteUnitPlant", async (req, res) => {
 
     await unitPlantRepository.remove(plant);
 
-    return res.status(200).json({
+    return res.status(204).json({
       message: "Plant deleted successfully.",
     });
   } catch (error) {
