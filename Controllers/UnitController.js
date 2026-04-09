@@ -22,7 +22,8 @@ router.post("/HydroLodge/NewUnit", async (req, res) => {
         "UserAccountID",
         UserAccountID ?? null,
         400,
-        "UserAccountID is required to create a new unit."
+        "UserAccountID is required to create a new unit.",
+        "/HydroLodge/NewUnit"
       );
     }
 
@@ -36,7 +37,9 @@ router.post("/HydroLodge/NewUnit", async (req, res) => {
         "UserAccountID",
         UserAccountID,
         404,
-        "UserAccount not found."
+        "UserAccount not found.",
+        "/HydroLodge/NewUnit"
+
       );
     }
 
@@ -51,7 +54,8 @@ router.post("/HydroLodge/NewUnit", async (req, res) => {
         "UserAccountID",
         UserAccountID,
         400,
-        "A valid UnitName is required."
+        "A valid UnitName is required.",
+        "/HydroLodge/NewUnit"
       );
     }
 
@@ -76,7 +80,8 @@ router.post("/HydroLodge/NewUnit", async (req, res) => {
       "UserAccountController",
       req.body?.UserAccountID ?? null,
       500,
-      "An error occurred while creating the unit."
+      "An error occurred while creating the unit.",
+      "/HydroLodge/NewUnit"
     );
   }
 });

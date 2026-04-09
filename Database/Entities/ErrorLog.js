@@ -25,6 +25,10 @@ module.exports = new EntitySchema({
       type: "varchar",
       nullable: false,
     },
+    Route:{
+      type: "varchar",
+      nullable: false,
+    }
   },
 });
 

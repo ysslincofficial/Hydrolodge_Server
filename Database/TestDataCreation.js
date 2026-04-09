@@ -234,6 +234,7 @@ async function seedDatabase() {
         ErrorCode: 1001,
         ErrorDescription: "Sample seeded error log entry.",
         UserAccountID: user1.UserAccountID,
+        route: "/HydroLodge/SampleRoute",
       },
     ]);
 
