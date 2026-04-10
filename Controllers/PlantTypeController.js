@@ -15,7 +15,7 @@ router.get("/HydroLodge/PlantType/:plantTypeID", async (req, res) => {
     // Validate ID
     if (!plantTypeID || isNaN(plantTypeID)) {
       return res.status(400).json({
-        message: "A valid plantTypeID is required in the URL.",
+        message: "A valid plantTypeID is required as a request parameter.",
       });
     }
 
