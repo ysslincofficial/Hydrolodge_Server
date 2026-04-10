@@ -10,8 +10,6 @@ async function LogUserAccountAction(dataValue, userAccountID, previousValue, upd
   const userAccountLogRepo = AppDataSource.getRepository(UserAccountLog);
   const userAccountRepository = AppDataSource.getRepository(UserAccount);
 
-  console.log(userAccountID)
-
   if (dataValue != "UserAccount Deleted" ){
       // Get existing user
     const existingUser = await userAccountRepository.findOne({
@@ -31,7 +29,7 @@ async function LogUserAccountAction(dataValue, userAccountID, previousValue, upd
   });
 }
 
-// logic for logging erros in the error log table, with some temporary logic for getting user account id as the 
+// logic for logging errors in the error log table, with some temporary logic for getting the user account ID as the 
 // JWT token system is yet to be implemented
 async function LogError(res, ProvidedIDType, ID, ErrorID, ErrorDescription, Route) {
     const errorLogRepo = AppDataSource.getRepository(ErrorLog);
