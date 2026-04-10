@@ -6,19 +6,24 @@ const AppDataSource = require("../Database/DatabaseCreation");
 validErrorCodes = [400, 401, 403, 404, 500];
 
 //logic used to update the time when an account is updated and log the change in the UserAccountLog table
-async function LogUserAccountAction(userAccountID, previousValue, updatedValue) {
+async function LogUserAccountAction(dataValue, userAccountID, previousValue, updatedValue) {
   const userAccountLogRepo = AppDataSource.getRepository(UserAccountLog);
   const userAccountRepository = AppDataSource.getRepository(UserAccount);
 
-  // Get existing user
-  const existingUser = await userAccountRepository.findOne({
-    where: { UserAccountID: UserAccountID },
-  });
+  console.log(userAccountID)
 
-  existingUser.LastUpdatedDate = new Date();
-  await userAccountRepository.save(existingUser);
+  if (dataValue != "UserAccount Deleted" ){
+      // Get existing user
+    const existingUser = await userAccountRepository.findOne({
+      where: { UserAccountID: userAccountID },
+    });
+
+    existingUser.LastUpdatedDate = new Date();
+    await userAccountRepository.save(existingUser);
+  }
 
   await userAccountLogRepo.save({
+    DataValue: dataValue,
     UserAccountID: userAccountID,
     PreviousValue: previousValue,
     UpdatedValue: updatedValue,

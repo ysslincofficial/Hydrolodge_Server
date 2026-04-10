@@ -9,6 +9,10 @@ module.exports = new EntitySchema({
       primary: true,
       generated: "increment",
     },
+    UserAccountID: {
+      type: Number,
+      nullable: false,
+    },
     DataValue: {
       type: "varchar",
       nullable: true,

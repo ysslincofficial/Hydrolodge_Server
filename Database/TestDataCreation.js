@@ -217,6 +217,7 @@ async function seedDatabase() {
   {
     DataValue: "New UserAccount Creation",
     PreviousValue: null,
+    UserAccountID: user1.UserAccountID,
     UpdatedValue: {
       FirstName: "Alice",
       LastName: "Johnson",
@@ -228,6 +229,7 @@ async function seedDatabase() {
   {
     DataValue: "New UserAccount Creation",
     PreviousValue: null,
+    UserAccountID: user2.UserAccountID,
     UpdatedValue: {
       FirstName: "Bob",
       LastName: "Smith",

@@ -46,13 +46,12 @@ router.post("/HydroLodge/NewUser", async (req, res) => {
     });
 
     newUser.AccountPassword = await HashingLogic.HashPassword(newUser.AccountPassword);
-
     var savedUser = await userAccountRepository.save(newUser);
-
-    savedUser = mapUserAccountResponse(savedUser)
+    savedUser = mapUserAccountResponse(newUser)
 
     await LogUserAccountAction(
-      savedUser.UserAccountID,
+      "New UserAccount Creation",
+      newUser.UserAccountID,
       null,
       savedUser
     );
@@ -65,7 +64,7 @@ router.post("/HydroLodge/NewUser", async (req, res) => {
         null,
         null,
         500,
-        "An error occurred while creating the user account..",
+        error.message || "An error occurred while creating the user account..",
         "/HydroLodge/NewUser"
       );
   }
@@ -179,19 +178,24 @@ router.put("/HydroLodge/UpdateUserAccount", async (req, res) => {
       );
     }
 
+    var updatedFields = "Update to ";
+
     // Update FirstName if provided
     if (FirstName !== undefined && FirstName !== null) {
       existingUser.FirstName = FirstName;
+      updatedFields = updatedFields + "FirstName, ";
     }
 
     // Update LastName if provided
     if (LastName !== undefined && LastName !== null) {
       existingUser.LastName = LastName;
+      updatedFields = updatedFields + "LastName, " ;
     }
 
     // Update EmailAddress if provided
     if (EmailAddress !== undefined && EmailAddress !== null) {
       existingUser.EmailAddress = EmailAddress;
+      updatedFields = updatedFields + "EmailAddress, ";
     }
 
     existingUser.LastUpdatedDate = new Date();
@@ -202,7 +206,8 @@ router.put("/HydroLodge/UpdateUserAccount", async (req, res) => {
     updatedUser = mapUserAccountResponse(updatedUser)
 
     await LogUserAccountAction(
-      savedUser.UserAccountID,
+      updatedFields.trim().slice(0, -1), // remove trailing comma and space
+      updatedUser.UserAccountID,
       previousValue,
       updatedUser
     );
@@ -261,7 +266,8 @@ router.delete("/HydroLodge/DeleteUserAccount", async (req, res) => {
     await userAccountRepository.remove(user);
 
     await LogUserAccountAction(
-      user.UserAccountID,
+      "UserAccount Deleted",
+      previousValue.UserAccountID,
       previousValue,
       null
     );
@@ -392,6 +398,7 @@ router.put("/HydroLodge/UpdateUserPassword", async (req, res) => {
 
     //userAccount log where new value is new password and previous value is the old password, both hashed for security
     await LogUserAccountAction(
+      "UserAccount Password Update",
       updatedUser.UserAccountID,
       previousValue,
       mapUserAccountResponse(updatedUser)
@@ -432,8 +439,6 @@ router.post("/HydroLodge/Login", async (req, res) => {
       });
     }
 
-    //console.log("Login attempt for email:", EmailAddress);
-
     // Validate AccountPassword
     if (
       AccountPassword === undefined ||
@@ -443,8 +448,6 @@ router.post("/HydroLodge/Login", async (req, res) => {
         message: "Please enter a valid password",
       });
     }
-
-    //console.log("Password provided:", AccountPassword);
 
     // Get existing user
     const existingUser = await userAccountRepository.findOne({
@@ -457,10 +460,6 @@ router.post("/HydroLodge/Login", async (req, res) => {
       });
     }
 
-    //console.log("User found for email:", EmailAddress);
-    //console.log("Stored hashed password:", existingUser.AccountPassword);
-    //console.log("User account ID:", existingUser.UserAccountID);
-
     // Check password
     const isPasswordValid = await HashingLogic.VerifyPassword(AccountPassword, existingUser.AccountPassword);
 
@@ -469,8 +468,6 @@ router.post("/HydroLodge/Login", async (req, res) => {
         message: "Invalid Email Address or password.",
       });
     }
-
-    //console.log("Password valid for user:", EmailAddress, " return: ", isPasswordValid);
 
     const responseUser =  { UserAccountID: existingUser.UserAccountID,};
     return res.status(201).json(responseUser);
