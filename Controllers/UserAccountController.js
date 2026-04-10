@@ -78,7 +78,7 @@ router.get("/HydroLodge/GetUserAccount/:UserAccountID", async (req, res) => {
     const userAccountRepository = AppDataSource.getRepository(UserAccount);
     const { UserAccountID } = req.params;
 
-    if (UserAccountID === undefined || UserAccountID === null || typeof UserAccountID !== "number" || isNaN(UserAccountID)) {
+    if (UserAccountID === undefined || UserAccountID === null  || isNaN(UserAccountID)) {
 
       return LogError(
         res,
@@ -249,7 +249,6 @@ router.delete("/HydroLodge/DeleteUserAccount", async (req, res) => {
       where: { UserAccountID: UserAccountID },
     });
 
-    const previousValue = mapUserAccountResponse(user);
 
     if (!user) {
 
@@ -262,6 +261,8 @@ router.delete("/HydroLodge/DeleteUserAccount", async (req, res) => {
         "/HydroLodge/DeleteUserAccount"
       );
     }
+
+    const previousValue = mapUserAccountResponse(user);
 
     await userAccountRepository.remove(user);
 
@@ -380,7 +381,7 @@ router.put("/HydroLodge/UpdateUserPassword", async (req, res) => {
       return LogError(
         res,
         "UserAccountID",
-        UserAccountID,
+        req.body.UserAccountID,
         404,
         "Invalid current password.",
         "/HydroLodge/UpdateUserPassword"

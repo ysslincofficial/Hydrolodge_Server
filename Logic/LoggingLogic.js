@@ -100,7 +100,6 @@ async function LogError(res, ProvidedIDType, ID, ErrorID, ErrorDescription, Rout
 
 async function GetUserAccountId( userAccountID) {
 
-  console.log("GetUserAccountId called with userAccountID:", userAccountID);
   if (!Number.isInteger(userAccountID) || userAccountID < 1) {
     throw new Error("Invalid UserAccountID");
   }
