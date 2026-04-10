@@ -15,10 +15,10 @@ function mapUserAccountResponse(user) {
 }
 
 
-// POST /HydroLodge/newUser
+// POST /HydroLodge/NewUser
 // expected parameters: int userAccountId, string username, string email in body
 // returns the created userAccount object, or error
-router.post("/HydroLodge/newUser", async (req, res) => {
+router.post("/HydroLodge/NewUser", async (req, res) => {
   try {
     const userAccountRepository = AppDataSource.getRepository(UserAccount);
 
@@ -53,18 +53,18 @@ router.post("/HydroLodge/newUser", async (req, res) => {
   }
 });
 
-// GET /HydroLodge/GetUserAccount
-// expected parameter: int UserAccountId in body
+// GET /HydroLodge/GetUserAccount/:UserAccountID
+// expected parameter: int UserAccountId in Url
 // returns a userAccount object from database with matching UserAccountId, or error
-router.get("/HydroLodge/GetUserAccount", async (req, res) => {
+router.get("/HydroLodge/GetUserAccount/:UserAccountID", async (req, res) => {
   try {
     const userAccountRepository = AppDataSource.getRepository(UserAccount);
-    const { UserAccountID } = req.body;
+    const { UserAccountID } = req.params;
 
     if (UserAccountID === undefined || UserAccountID === null) {
 
       return res.status(400).json({
-        message: "UserAccountID is required in the request body.",
+        message: "UserAccountID is required as a request parameter.",
       });
     }
 

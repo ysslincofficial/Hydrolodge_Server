@@ -64,17 +64,17 @@ router.post("/HydroLodge/NewUnit", async (req, res) => {
   }
 });
 
-// GET /HydroLodge/GetUnit
-// expected parameter: int UnitID in body
+// GET /HydroLodge/GetUnit/:UnitID
+// expected parameter: int UnitID in Url
 // returns a unit object from database with matching UnitId, or error
-router.get("/HydroLodge/GetUnit", async (req, res) => {
+router.get("/HydroLodge/GetUnit/:UnitID", async (req, res) => {
   try {
     const unitRepository = AppDataSource.getRepository(Unit);
-    const { UnitID } = req.body;
+    const { UnitID } = req.params;
 
     if (UnitID === undefined || UnitID === null) {
       return res.status(400).json({
-        message: "UnitID is required in the request body.",
+        message: "UnitID is required as a request parameter.",
       });
     }
 
@@ -99,16 +99,16 @@ router.get("/HydroLodge/GetUnit", async (req, res) => {
 });
 
 // GET /HydroLodge/GetUserUnits
-// expected parameter: int UserAccountId in body
+// expected parameter: int UserAccountId in Url
 // returns an array of unit objects from database with matching UserAccountId, or error
-router.get("/HydroLodge/GetUserUnits", async (req, res) => {
+router.get("/HydroLodge/GetUserUnits/:UserAccountID", async (req, res) => {
   try {
     const unitRepository = AppDataSource.getRepository(Unit);
     const { UserAccountID } = req.body;
 
     if (UserAccountID === undefined || UserAccountID === null) {
       return res.status(400).json({
-        message: "a UserAccountID is required in the request body.",
+        message: "a UserAccountID is required as a request parameter.",
       });
     }
 

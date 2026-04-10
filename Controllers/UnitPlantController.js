@@ -18,18 +18,17 @@ function mapUnitPlantResponse(plant, growthStage) {
 }
 
 // GET /HydroLodge/GetUserUnitPlant
-// expected parameter: int PlantID in body
+// expected parameter: int PlantID in Url
 // returns a unitplant object from database with matching PlantID, or error
-// GET /HydroLodge/GetUserUnitPlant
-router.get("/HydroLodge/GetUserUnitPlant", async (req, res) => {
+router.get("/HydroLodge/GetUserUnitPlant/:PlantID", async (req, res) => {
   try {
     const unitPlantRepository = AppDataSource.getRepository(UnitPlant);
     const growthStageRepository = AppDataSource.getRepository("GrowthStage");
-    const { PlantID } = req.body;
+    const { PlantID } = req.params;
 
     if (PlantID === undefined || PlantID === null) {
       return res.status(400).json({
-        message: "A PlantID is required in the request body.",
+        message: "A PlantID is required as a request parameter.",
       });
     }
 
@@ -70,18 +69,18 @@ router.get("/HydroLodge/GetUserUnitPlant", async (req, res) => {
 });
 
 // GET /HydroLodge/GetUserUnitPlants
-// expected parameter: int UnitID in body
+// expected parameter: int UnitID in Url
 // returns an array of unitplant objects from database with matching UnitID, or error
 // GET /HydroLodge/GetUserUnitPlants
-router.get("/HydroLodge/GetUserUnitPlants", async (req, res) => {
+router.get("/HydroLodge/GetUserUnitPlants/:UnitID", async (req, res) => {
   try {
     const unitPlantRepository = AppDataSource.getRepository(UnitPlant);
     const growthStageRepository = AppDataSource.getRepository("GrowthStage");
-    const { UnitID } = req.body;
+    const { UnitID } = req.params;
 
     if (UnitID === undefined || UnitID === null) {
       return res.status(400).json({
-        message: "A UnitID is required in the request body.",
+        message: "A UnitID is required as a request parameter.",
       });
     }
 
@@ -131,57 +130,6 @@ router.get("/HydroLodge/GetUserUnitPlants", async (req, res) => {
   }
 });
 
-// GET /HydroLodge/GetUserUnitPlant
-// expected parameter: int PlantID in body
-// returns a unitplant object from database with matching PlantID, or error
-// GET /HydroLodge/GetUserUnitPlant
-router.get("/HydroLodge/GetUserUnitPlant", async (req, res) => {
-  try {
-    const unitPlantRepository = AppDataSource.getRepository(UnitPlant);
-    const growthStageRepository = AppDataSource.getRepository("GrowthStage");
-    const { PlantID } = req.body;
-
-    if (PlantID === undefined || PlantID === null) {
-      return res.status(400).json({
-        message: "A PlantID is required in the request body.",
-      });
-    }
-
-    let unitPlant = await unitPlantRepository.findOne({
-      where: { PlantID: PlantID },
-      relations: ["unit", "plantType"],
-    });
-
-    if (!unitPlant) {
-      return res.status(404).json({
-        message: "A matching PlantID does not exist in database.",
-      });
-    }
-
-    const calculatedGrowthStage =
-      GrowthStageLogic.GrowthStageMethods.updatedGrowthStage(
-        unitPlant.CreationDate
-      );
-
-    if (calculatedGrowthStage !== unitPlant.GrowthStageID) {
-      unitPlant.GrowthStageID = calculatedGrowthStage;
-      unitPlant = await unitPlantRepository.save(unitPlant);
-    }
-
-    const growthStage = await growthStageRepository.findOne({
-      where: { GrowthStageID: unitPlant.GrowthStageID },
-    });
-
-    const response = mapUnitPlantResponse(unitPlant, growthStage);
-
-    return res.status(200).json(response);
-  } catch (error) {
-    return res.status(500).json({
-      message: "An error occurred while retrieving the unit plant.",
-      error: error.message,
-    });
-  }
-});
 
 // POST /HydroLodge/newUnitPlant
 // expected parameters: int UnitID, int PlantTypeID, string PlantName in body
