@@ -41,7 +41,7 @@ async function LogError(res, ProvidedIDType, ID, ErrorID, ErrorDescription, Rout
                 case "UserAccountID":
                     userAccountID = await GetUserAccountId(ID);
                     break;
-                case "UnitPlantID":
+                case "PlantID":
                     userAccountID = await GetUserAccountIdFromUnitPlant(ID);
                     break;
                 default:

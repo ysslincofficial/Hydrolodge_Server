@@ -4,6 +4,7 @@ const router = express.Router();
 const AppDataSource = require("../Database/DatabaseCreation");
 const UserAccount = require("../Database//Entities/UserAccount");
 const HashingLogic = require("../Logic/PasswordHashing");
+const { LogError } = require("../Logic/LoggingLogic");
 
 function mapUserAccountResponse(user) {
   return {
@@ -14,6 +15,8 @@ function mapUserAccountResponse(user) {
   };
 }
 
+//TODO: update this call so a unique error is given when an email that already exists is 
+// attempted to be used for a new account, currently it just returns a generic 500 error from the database constraints
 
 // POST /HydroLodge/NewUser
 // expected parameters: int userAccountId, string username, string email in body
@@ -46,7 +49,7 @@ router.post("/HydroLodge/NewUser", async (req, res) => {
   } catch (error) {
      return LogError(
         res,
-        "UserAccountController",
+        null,
         null,
         500,
         "An error occurred while creating the user account..",
@@ -63,11 +66,11 @@ router.get("/HydroLodge/GetUserAccount/:UserAccountID", async (req, res) => {
     const userAccountRepository = AppDataSource.getRepository(UserAccount);
     const { UserAccountID } = req.params;
 
-    if (UserAccountID === undefined || UserAccountID === null) {
+    if (UserAccountID === undefined || UserAccountID === null || typeof UserAccountID !== "number" || isNaN(UserAccountID)) {
 
       return LogError(
         res,
-        "UserAccountController",
+        "UserAccountID",
         null,
         400,
         "UserAccountID is required as a request parameter.",
@@ -82,7 +85,7 @@ router.get("/HydroLodge/GetUserAccount/:UserAccountID", async (req, res) => {
     if (!user) {
       return LogError(
         res,
-        "UserAccountController",
+        "UserAccountID",
         UserAccountID,
         404,
         "UserAccountID does not exist in database",
@@ -95,10 +98,10 @@ router.get("/HydroLodge/GetUserAccount/:UserAccountID", async (req, res) => {
 
     return LogError(
       res,
-      "UserAccountController",
+      "UserAccountID",
       req.params?.UserAccountID ?? null,
       500,
-      "An error occurred while retrieving the user account.",
+      error.message || "An error occurred while retrieving the user account.",
       "/HydroLodge/GetUserAccount"
     );
   }
@@ -120,7 +123,7 @@ router.put("/HydroLodge/UpdateUserAccount", async (req, res) => {
     ) {
       return LogError(
         res,
-        "UserAccountController",
+        "UserAccountID",
         null,
         400,
         "A valid integer UserAccountID is required in the request body.",
@@ -136,7 +139,7 @@ router.put("/HydroLodge/UpdateUserAccount", async (req, res) => {
     if (!existingUser) {
       return LogError(
         res,
-        "UserAccountController",
+        "UserAccountID",
         UserAccountID,
         404,
         "UserAccountID does not exist in the database.",
@@ -153,7 +156,7 @@ router.put("/HydroLodge/UpdateUserAccount", async (req, res) => {
     ) {
       return LogError(
         res,
-        "UserAccountController",
+        "UserAccountID",
         UserAccountID,
         400,
         "At least one of FirstName, LastName, or EmailAddress must be provided.",
@@ -185,10 +188,10 @@ router.put("/HydroLodge/UpdateUserAccount", async (req, res) => {
   } catch (error) {
     return LogError(
       res,
-      "UserAccountController",
+      "UserAccountID",
       req.params?.UserAccountID ?? null,
       500,
-      "An error occurred while updating the user account.",
+      error.message || "An error occurred while updating the user account.",
       "/HydroLodge/UpdateUserAccount"
     );
   }
@@ -206,7 +209,7 @@ router.delete("/HydroLodge/DeleteUserAccount", async (req, res) => {
     if (UserAccountID === undefined || UserAccountID === null) {
        return LogError(
         res,
-        "UserAccountController",
+        "UserAccountID",
         UserAccountID,
         404,
         "UserAccountID does not exist in the database.",
@@ -222,7 +225,7 @@ router.delete("/HydroLodge/DeleteUserAccount", async (req, res) => {
 
       return LogError(
         res,
-        "UserAccountController",
+        "UserAccountID",
         UserAccountID,
         404,
         "No matching UserAccount was found.",
@@ -240,10 +243,10 @@ router.delete("/HydroLodge/DeleteUserAccount", async (req, res) => {
 
     return LogError(
       res,
-      "UserAccountController",
+      "UserAccountID",
       req.params?.UserAccountID ?? null,
       500,
-      "An error occurred while deleting the user account.",
+      error.message || "An error occurred while deleting the user account.",
       "/HydroLodge/DeleteUserAccount"
     );
   }
@@ -266,7 +269,7 @@ router.put("/HydroLodge/UpdateUserPassword", async (req, res) => {
     ) {
       return LogError(
         res,
-        "UserAccountController",
+        "UserAccountID",
         UserAccountID,
         400,
         "A valid integer UserAccountID is required in the request body.",
@@ -283,7 +286,7 @@ router.put("/HydroLodge/UpdateUserPassword", async (req, res) => {
     ) {
       return LogError(
         res,
-        "UserAccountController",
+        "UserAccountID",
         UserAccountID,
         400,
         "A valid AccountPassword must be provided (minimum 6 characters).",
@@ -315,10 +318,10 @@ router.put("/HydroLodge/UpdateUserPassword", async (req, res) => {
     if (!existingUser) {
       return LogError(
         res,
-        "UserAccountController",
+        "UserAccountID",
         UserAccountID,
         404,
-        "Unable to .",
+        "Unable to find user account.",
         "/HydroLodge/UpdateUserPassword"
       );
     }
@@ -326,7 +329,7 @@ router.put("/HydroLodge/UpdateUserPassword", async (req, res) => {
     if (AccountPassword === newPassword) {
       return LogError(
         res,
-        "UserAccountController",
+        "UserAccountID",
         UserAccountID,
         400,
         "New password must be different from the current password.",
@@ -340,7 +343,7 @@ router.put("/HydroLodge/UpdateUserPassword", async (req, res) => {
     if (!isPasswordValid) {
       return LogError(
         res,
-        "UserAccountController",
+        "UserAccountID",
         UserAccountID,
         404,
         "Invalid current password.",
@@ -361,10 +364,10 @@ router.put("/HydroLodge/UpdateUserPassword", async (req, res) => {
   } catch (error) {
     return LogError(
       res,
-      "UserAccountController",
+      "UserAccountID",
       UserAccountID,
       500,
-      "An error occurred while updating the password.",
+      error.message || "An error occurred while updating the password.",
       "/HydroLodge/UpdateUserPassword"
     );
   }

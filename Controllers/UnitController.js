@@ -80,7 +80,7 @@ router.post("/HydroLodge/NewUnit", async (req, res) => {
       "UserAccountController",
       req.body?.UserAccountID ?? null,
       500,
-      "An error occurred while creating the unit.",
+      error.message || "An error occurred while creating the unit.",
       "/HydroLodge/NewUnit"
     );
   }
@@ -131,7 +131,7 @@ router.get("/HydroLodge/GetUnit/:UnitID", async (req, res) => {
       "UserAccountController",
       req.body?.UnitID ?? null,
       500,
-      "An error occurred while retrieving the unit.",
+      error.message || "An error occurred while retrieving the unit.",
       "/HydroLodge/GetUnit"
     );
   }
@@ -173,7 +173,7 @@ router.get("/HydroLodge/GetUserUnits/:UserAccountID", async (req, res) => {
       "UserAccountController",
       req.body?.UserAccountID ?? null,
       500,
-      "An error occurred while retrieving the unit.",
+      error.message || "An error occurred while retrieving the unit.",
       "/HydroLodge/GetUserUnits"
     );
   }
@@ -236,7 +236,7 @@ router.put("/HydroLodge/UpdateUnitName", async (req, res) => {
       "UserAccountController",
       req.body?.UnitID ?? null,
       500,
-      "An error occurred while retrieving the unit.",
+      error.message || "An error occurred while retrieving the unit.",
       "/HydroLodge/GetUnit"
     );
   }
@@ -288,7 +288,7 @@ router.delete("/HydroLodge/DeleteUnit", async (req, res) => {
       "UnitController",
       req.body?.UnitID ?? null,
       500,
-      "An error occurred while deleting the unit.",
+      error.message || "An error occurred while deleting the unit.",
       "/HydroLodge/DeleteUnit"
     );
   }
@@ -336,7 +336,7 @@ router.post("/HydroLodge/UnitSensorData", async (req, res) => {
       "UnitController",
       req.body?.UnitID ?? null,
       500,
-      "An error occurred while trying to get the unit's sensor data.",
+      error.message || "An error occurred while trying to get the unit's sensor data.",
       "/HydroLodge/UnitSensorData"
     );
   }
