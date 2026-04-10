@@ -4,6 +4,19 @@ const AppDataSource = require("../Database/DatabaseCreation");
 
 validErrorCodes = [400, 401, 403, 404, 500];
 
+async function LogUserAccountAction(userAccountID, action, route) {
+    const userAccountLogRepo = AppDataSource.getRepository(UserAccountLog);
+
+    if (
+        userAccountID === undefined ||
+        userAccountID === null ||
+        !Number.isInteger(userAccountID) ||
+        userAccountID < 1
+    ) {
+        throw new Error("Invalid UserAccountID");
+    }
+}
+
 
 async function LogError(res, ProvidedIDType, ID, ErrorID, ErrorDescription, Route) {
     const errorLogRepo = AppDataSource.getRepository(ErrorLog);

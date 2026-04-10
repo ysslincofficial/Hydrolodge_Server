@@ -30,11 +30,6 @@ app.get("/", (req, res) => {
   res.send("HydroLodge server is running");
 });
 
-app.get("/Testng", (req, res) => {
-  res.send("Testing call, remove at a later date");
-});
-
-
 /**
  * Asks the user if they want to initialize/reset and seed the database
  * @returns {Promise<boolean>} A promise that resolves to true if the user confirms, false otherwise
