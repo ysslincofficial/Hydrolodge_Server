@@ -44,12 +44,14 @@ router.post("/HydroLodge/NewUser", async (req, res) => {
     return res.status(201).json(mapUserAccountResponse(savedUser));
 
   } catch (error) {
-    console.error("Error creating user account:", error);
-
-    return res.status(500).json({
-      message: "An error occurred while creating the user account.",
-      error: error.message,
-    });
+     return LogError(
+        res,
+        "UserAccountController",
+        null,
+        500,
+        "An error occurred while creating the user account..",
+        "/HydroLodge/NewUser"
+      );
   }
 });
 
@@ -63,9 +65,14 @@ router.get("/HydroLodge/GetUserAccount/:UserAccountID", async (req, res) => {
 
     if (UserAccountID === undefined || UserAccountID === null) {
 
-      return res.status(400).json({
-        message: "UserAccountID is required as a request parameter.",
-      });
+      return LogError(
+        res,
+        "UserAccountController",
+        null,
+        400,
+        "UserAccountID is required as a request parameter.",
+        "/HydroLodge/GetUserAccount"
+      );
     }
 
     var user = await userAccountRepository.findOne({
@@ -73,18 +80,27 @@ router.get("/HydroLodge/GetUserAccount/:UserAccountID", async (req, res) => {
     });
 
     if (!user) {
-      return res.status(404).json({
-        message: "UserAccountID does not exist in database",
-      });
+      return LogError(
+        res,
+        "UserAccountController",
+        UserAccountID,
+        404,
+        "UserAccountID does not exist in database",
+        "/HydroLodge/GetUserAccount"
+      );
     }
 
     return res.json(mapUserAccountResponse(user));
   } catch (error) {
 
-    return res.status(500).json({
-      message: "An error occurred while retrieving the user account.",
-      error: error.message,
-    });
+    return LogError(
+      res,
+      "UserAccountController",
+      req.params?.UserAccountID ?? null,
+      500,
+      "An error occurred while retrieving the user account.",
+      "/HydroLodge/GetUserAccount"
+    );
   }
 });
 
@@ -102,9 +118,14 @@ router.put("/HydroLodge/UpdateUserAccount", async (req, res) => {
       UserAccountID === null ||
       !Number.isInteger(UserAccountID)
     ) {
-      return res.status(400).json({
-        message: "A valid integer UserAccountID is required in the request body.",
-      });
+      return LogError(
+        res,
+        "UserAccountController",
+        null,
+        400,
+        "A valid integer UserAccountID is required in the request body.",
+        "/HydroLodge/UpdateUserAccount"
+      );
     }
 
     // Get existing user
@@ -113,9 +134,15 @@ router.put("/HydroLodge/UpdateUserAccount", async (req, res) => {
     });
 
     if (!existingUser) {
-      return res.status(404).json({
-        message: "UserAccountID does not exist in the database.",
-      });
+      return LogError(
+        res,
+        "UserAccountController",
+        UserAccountID,
+        404,
+        "UserAccountID does not exist in the database.",
+        "/HydroLodge/UpdateUserAccount"
+      );
+
     }
 
     // Require at least one field to update
@@ -124,9 +151,14 @@ router.put("/HydroLodge/UpdateUserAccount", async (req, res) => {
       (LastName === undefined || LastName === null) && 
       (EmailAddress === undefined || EmailAddress === null)
     ) {
-      return res.status(400).json({
-        message: "At least one of FirstName, LastName, or EmailAddress must be provided.",
-      });
+      return LogError(
+        res,
+        "UserAccountController",
+        UserAccountID,
+        400,
+        "At least one of FirstName, LastName, or EmailAddress must be provided.",
+        "/HydroLodge/UpdateUserAccount"
+      );
     }
 
     // Update FirstName if provided
@@ -151,10 +183,14 @@ router.put("/HydroLodge/UpdateUserAccount", async (req, res) => {
 
     return res.status(200).json(mapUserAccountResponse(updatedUser));
   } catch (error) {
-    return res.status(500).json({
-      message: "An error occurred while updating the user account.",
-      error: error.message,
-    });
+    return LogError(
+      res,
+      "UserAccountController",
+      req.params?.UserAccountID ?? null,
+      500,
+      "An error occurred while updating the user account.",
+      "/HydroLodge/UpdateUserAccount"
+    );
   }
 });
 
@@ -168,10 +204,14 @@ router.delete("/HydroLodge/DeleteUserAccount", async (req, res) => {
     const { UserAccountID } = req.body;
 
     if (UserAccountID === undefined || UserAccountID === null) {
-
-      return res.status(400).json({
-        message: "UserAccountId is required in the request body.",
-      });
+       return LogError(
+        res,
+        "UserAccountController",
+        UserAccountID,
+        404,
+        "UserAccountID does not exist in the database.",
+        "/HydroLodge/DeleteUserAccount"
+      );
     }
 
     const user = await userAccountRepository.findOne({
@@ -180,9 +220,14 @@ router.delete("/HydroLodge/DeleteUserAccount", async (req, res) => {
 
     if (!user) {
 
-      return res.status(404).json({
-        message: "No matching UserAccount was found.",
-      });
+      return LogError(
+        res,
+        "UserAccountController",
+        UserAccountID,
+        404,
+        "No matching UserAccount was found.",
+        "/HydroLodge/DeleteUserAccount"
+      );
     }
 
     await userAccountRepository.remove(user);
@@ -193,10 +238,14 @@ router.delete("/HydroLodge/DeleteUserAccount", async (req, res) => {
 
   } catch (error) {
 
-    return res.status(500).json({
-      message: "An error occurred while deleting the user account.",
-      error: error.message,
-    });
+    return LogError(
+      res,
+      "UserAccountController",
+      req.params?.UserAccountID ?? null,
+      500,
+      "An error occurred while deleting the user account.",
+      "/HydroLodge/DeleteUserAccount"
+    );
   }
 });
 
@@ -215,9 +264,14 @@ router.put("/HydroLodge/UpdateUserPassword", async (req, res) => {
       UserAccountID === null ||
       !Number.isInteger(UserAccountID)
     ) {
-      return res.status(400).json({
-        message: "A valid integer UserAccountID is required in the request body.",
-      });
+      return LogError(
+        res,
+        "UserAccountController",
+        UserAccountID,
+        400,
+        "A valid integer UserAccountID is required in the request body.",
+        "/HydroLodge/UpdateUserPassword"
+      );
     }
 
     // Validate AccountPassword
@@ -227,9 +281,15 @@ router.put("/HydroLodge/UpdateUserPassword", async (req, res) => {
       typeof AccountPassword !== "string" ||
       AccountPassword.trim().length < 6
     ) {
-      return res.status(400).json({
-        message: "A valid AccountPassword must be provided (minimum 6 characters).",
-      });
+      return LogError(
+        res,
+        "UserAccountController",
+        UserAccountID,
+        400,
+        "A valid AccountPassword must be provided (minimum 6 characters).",
+        "/HydroLodge/UpdateUserPassword"
+      );
+
     }
 
         // Validate newPassword
@@ -252,29 +312,40 @@ router.put("/HydroLodge/UpdateUserPassword", async (req, res) => {
       where: { UserAccountID: UserAccountID },
     });
 
-
-
-    
-
     if (!existingUser) {
-      return res.status(404).json({
-        message: "UserAccountID does not exist in the database.",
-      });
+      return LogError(
+        res,
+        "UserAccountController",
+        UserAccountID,
+        404,
+        "Unable to .",
+        "/HydroLodge/UpdateUserPassword"
+      );
     }
 
     if (AccountPassword === newPassword) {
-      return res.status(400).json({
-        message: "New password must be different from the current password.",
-      });
+      return LogError(
+        res,
+        "UserAccountController",
+        UserAccountID,
+        400,
+        "New password must be different from the current password.",
+        "/HydroLodge/UpdateUserPassword"
+      );
     }
 
     // Check current password
     const isPasswordValid = await HashingLogic.VerifyPassword(AccountPassword, existingUser.AccountPassword);
 
     if (!isPasswordValid) {
-      return res.status(404).json({
-        message: "Invalid current password.",
-      });
+      return LogError(
+        res,
+        "UserAccountController",
+        UserAccountID,
+        404,
+        "Invalid current password.",
+        "/HydroLodge/UpdateUserPassword"
+      );
     }
 
     existingUser.LastUpdatedDate = new Date();
@@ -288,10 +359,14 @@ router.put("/HydroLodge/UpdateUserPassword", async (req, res) => {
 
     return res.status(200).json(responseUser);
   } catch (error) {
-    return res.status(500).json({
-      message: "An error occurred while updating the password.",
-      error: error.message,
-    });
+    return LogError(
+      res,
+      "UserAccountController",
+      UserAccountID,
+      500,
+      "An error occurred while updating the password.",
+      "/HydroLodge/UpdateUserPassword"
+    );
   }
 });
 
@@ -321,9 +396,7 @@ router.post("/HydroLodge/Login", async (req, res) => {
     // Validate AccountPassword
     if (
       AccountPassword === undefined ||
-      AccountPassword === null ||
-      typeof AccountPassword !== "string" ||
-      AccountPassword.trim().length < 6
+      AccountPassword === null 
     ) {
       return res.status(400).json({
         message: "Please enter a valid password",

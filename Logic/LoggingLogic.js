@@ -5,7 +5,7 @@ const AppDataSource = require("../Database/DatabaseCreation");
 validErrorCodes = [400, 401, 403, 404, 500];
 
 
-async function LogError(res, ProvidedIDType, ID, ErrorID, ErrorDescription) {
+async function LogError(res, ProvidedIDType, ID, ErrorID, ErrorDescription, Route) {
     const errorLogRepo = AppDataSource.getRepository(ErrorLog);
 
     if (
@@ -54,6 +54,7 @@ async function LogError(res, ProvidedIDType, ID, ErrorID, ErrorDescription) {
             ErrorCode: ErrorID,
             ErrorDescription: ErrorDescription,
             UserAccountID: userAccountID,
+            Route: Route
         });
 
         await errorLogRepo.save(newErrorLog);

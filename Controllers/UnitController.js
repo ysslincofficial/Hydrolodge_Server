@@ -14,7 +14,7 @@ router.post("/HydroLodge/NewUnit", async (req, res) => {
     const unitRepository = AppDataSource.getRepository(Unit);
     const userRepository = AppDataSource.getRepository("UserAccount");
 
-    const { unitID, creationDate, UserAccountID,UnitName, ...unitData } = req.body;
+    const { unitID, creationDate, UserAccountID, UnitName, ...unitData } = req.body;
 
     if (!UserAccountID || !Number.isInteger(UserAccountID) || UserAccountID < 1) {
       return LogError(
@@ -95,9 +95,16 @@ router.get("/HydroLodge/GetUnit/:UnitID", async (req, res) => {
     const { UnitID } = req.params;
 
     if (UnitID === undefined || UnitID === null) {
-      return res.status(400).json({
-        message: "UnitID is required as a request parameter.",
-      });
+
+      return LogError(
+        res,
+        "UnitID",
+        UnitID,
+        400,
+        "UnitID is required as a request parameter.",
+        "/HydroLodge/GetUnit"
+      );
+
     }
 
     const unit = await unitRepository.findOne({
@@ -105,18 +112,28 @@ router.get("/HydroLodge/GetUnit/:UnitID", async (req, res) => {
     });
 
     if (!unit) {
-      return res.status(404).json({
-        message: "UnitID does not exist in database",
-      });
+      return LogError(
+        res,
+        "UnitID",
+        UnitID,
+        404,
+        "UnitID does not exist in database",
+        "/HydroLodge/GetUnit"
+      );
+
     }
 
     return res.json(unit);
 
   } catch (error) {
-    return res.status(500).json({
-      message: "An error occurred while retrieving the unit.",
-      error: error.message,
-    });
+    return LogError(
+      res,
+      "UserAccountController",
+      req.body?.UnitID ?? null,
+      500,
+      "An error occurred while retrieving the unit.",
+      "/HydroLodge/GetUnit"
+    );
   }
 });
 
@@ -126,12 +143,18 @@ router.get("/HydroLodge/GetUnit/:UnitID", async (req, res) => {
 router.get("/HydroLodge/GetUserUnits/:UserAccountID", async (req, res) => {
   try {
     const unitRepository = AppDataSource.getRepository(Unit);
-    const { UserAccountID } = req.body;
+    const { UserAccountID } = req.params;
 
     if (UserAccountID === undefined || UserAccountID === null) {
-      return res.status(400).json({
-        message: "a UserAccountID is required as a request parameter.",
-      });
+
+      return LogError(
+        res,
+        "UserAccountID",
+        UserAccountID,
+        400,
+        "UserAccountID is required as a request parameter.",
+        "/HydroLodge/GetUserUnits"
+      );
     }
 
     const units = await unitRepository.find({
@@ -145,10 +168,14 @@ router.get("/HydroLodge/GetUserUnits/:UserAccountID", async (req, res) => {
     return res.status(200).json(units);
 
   } catch (error) {
-    return res.status(500).json({
-      message: "An error occurred while retrieving the unit.",
-      error: error.message,
-    });
+    return LogError(
+      res,
+      "UserAccountController",
+      req.body?.UserAccountID ?? null,
+      500,
+      "An error occurred while retrieving the unit.",
+      "/HydroLodge/GetUserUnits"
+    );
   }
 });;
 
@@ -161,25 +188,40 @@ router.put("/HydroLodge/UpdateUnitName", async (req, res) => {
     const { UnitID, UnitName } = req.body;
 
     if (UnitID === undefined || UnitID === null) {
-      return res.status(400).json({
-        message: "UnitID is required in the request body.",
-      });
+      return LogError(
+        res,
+        "UnitID",
+        UnitID,
+        400,
+        "UnitID is required in the request body.",
+        "/HydroLodge/UpdateUnitName"
+      );
     }
 
     if (!UnitName || typeof UnitName !== "string") {
-      return res.status(400).json({
-        message: "A valid UnitName is required in the request body.",
-      });
+            return LogError(
+        res,
+        "UnitID",
+        UnitID,
+        400,
+        "A valid UnitName is required in the request body.",
+        "/HydroLodge/UpdateUnitName"
+      );
     }
 
     const existingUnit = await unitRepository.findOne({
       where: { UnitID: UnitID },
     });
-
+    
     if (!existingUnit) {
-      return res.status(404).json({
-        message: "UnitID does not exist in database",
-      });
+      return LogError(
+        res,
+        "UnitID",
+        UnitID,
+        404,
+        "UnitID does not exist in database",
+        "/HydroLodge/UpdateUnitName"
+      );
     }
 
     existingUnit.UnitName = UnitName;
@@ -189,10 +231,14 @@ router.put("/HydroLodge/UpdateUnitName", async (req, res) => {
     return res.status(200).json(updatedUnit);
 
   } catch (error) {
-    return res.status(500).json({
-      message: "An error occurred while updating the unit name.",
-      error: error.message,
-    });
+   return LogError(
+      res,
+      "UserAccountController",
+      req.body?.UnitID ?? null,
+      500,
+      "An error occurred while retrieving the unit.",
+      "/HydroLodge/GetUnit"
+    );
   }
 });
 
@@ -205,9 +251,14 @@ router.delete("/HydroLodge/DeleteUnit", async (req, res) => {
     const { UnitID } = req.body;
 
     if (UnitID === undefined || UnitID === null) {
-      return res.status(400).json({
-        message: "UnitID is required in the request body.",
-      });
+      return LogError(
+        res,
+        "UnitID",
+        UnitID,
+        400,
+        "UnitID is required in the request body.",
+        "/HydroLodge/DeleteUnit"
+      );
     }
 
     const unit = await unitRepository.findOne({
@@ -215,9 +266,14 @@ router.delete("/HydroLodge/DeleteUnit", async (req, res) => {
     });
 
     if (!unit) {
-      return res.status(404).json({
-        message: "No matching Unit was found.",
-      });
+      return LogError(
+        res,
+        "UnitID",
+        UnitID,
+        404,
+        "No matching Unit was found.",
+        "/HydroLodge/DeleteUnit"
+      );
     }
 
     await unitRepository.remove(unit);
@@ -227,10 +283,14 @@ router.delete("/HydroLodge/DeleteUnit", async (req, res) => {
     });
 
   } catch (error) {
-    return res.status(500).json({
-      message: "An error occurred while deleting the unit.",
-      error: error.message,
-    });
+    return LogError(
+      res,
+      "UnitController",
+      req.body?.UnitID ?? null,
+      500,
+      "An error occurred while deleting the unit.",
+      "/HydroLodge/DeleteUnit"
+    );
   }
 });
 
@@ -242,17 +302,27 @@ router.post("/HydroLodge/UnitSensorData", async (req, res) => {
     const { SensorData, UnitID } = req.body || {};
 
     if (UnitID == null) {
-      return res.status(400).json({
-        message: "UnitID is required.",
-      });
+      return LogError(
+        res,
+        "UnitID",
+        UnitID,
+        400,
+        "UnitID is required.",
+        "/HydroLodge/UnitSensorData"
+      );
     }
 
     console.log("Received SensorData:", SensorData);
 
     if (SensorData != null && SensorData.UnitID != null && SensorData.UnitID !== UnitID) {
-      return res.status(400).json({
-        message: "UnitID provided in body does not match UnitID in SensorData object.",
-      });
+      return LogError(
+        res,
+        "UnitID",
+        UnitID,
+        400,
+        "UnitID provided in body does not match UnitID in SensorData object.",
+        "/HydroLodge/UnitSensorData"
+      );
     }
 
     const generatedData = await SensorDataMethods.GenerateSensorData(SensorData, UnitID);
@@ -261,10 +331,14 @@ router.post("/HydroLodge/UnitSensorData", async (req, res) => {
 
     return res.status(201).json(generatedData);
   } catch (error) {
-    return res.status(500).json({
-      message: "An error occurred while trying to get the unit's sensor data.",
-      error: error.message,
-    });
+    return LogError(
+      res,
+      "UnitController",
+      req.body?.UnitID ?? null,
+      500,
+      "An error occurred while trying to get the unit's sensor data.",
+      "/HydroLodge/UnitSensorData"
+    );
   }
 });
 
