@@ -14,11 +14,11 @@ module.exports = new EntitySchema({
       nullable: true,
     },
     PreviousValue: {
-      type: "varchar",
+      type: "simple-json", // stores JS object as JSON string
       nullable: true,
     },
     UpdatedValue: {
-      type: "varchar",
+      type: "simple-json", // stores JS object as JSON string
       nullable: true,
     },
     CreationDate: {

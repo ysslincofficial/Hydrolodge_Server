@@ -4,14 +4,19 @@ const router = express.Router();
 const AppDataSource = require("../Database/DatabaseCreation");
 const UserAccount = require("../Database//Entities/UserAccount");
 const HashingLogic = require("../Logic/PasswordHashing");
-const { LogError } = require("../Logic/LoggingLogic");
+const { LogError,LogUserAccountAction } = require("../Logic/LoggingLogic");
 
+/**
+ * Maps a user object to a standardized user account response format
+ * @param {Object} user - The user object containing account information
+ * @returns {Object} - A formatted user account response object
+ */
 function mapUserAccountResponse(user) {
   return {
-    UserAccountID: user.UserAccountID,
-    FirstName: user.FirstName,
-    LastName: user.LastName,
-    EmailAddress: user.EmailAddress,
+    UserAccountID: user.UserAccountID, // Maps the user account ID from the source object
+    FirstName: user.FirstName,         // Maps the user's first name from the source object
+    LastName: user.LastName,          // Maps the user's last name from the source object
+    EmailAddress: user.EmailAddress,   // Maps the user's email address from the source object
   };
 }
 
@@ -44,7 +49,15 @@ router.post("/HydroLodge/NewUser", async (req, res) => {
 
     var savedUser = await userAccountRepository.save(newUser);
 
-    return res.status(201).json(mapUserAccountResponse(savedUser));
+    savedUser = mapUserAccountResponse(savedUser)
+
+    await LogUserAccountAction(
+      savedUser.UserAccountID,
+      null,
+      savedUser
+    );
+
+    return res.status(201).json(savedUser);
 
   } catch (error) {
      return LogError(
@@ -148,6 +161,8 @@ router.put("/HydroLodge/UpdateUserAccount", async (req, res) => {
 
     }
 
+    const previousValue = mapUserAccountResponse(existingUser);
+
     // Require at least one field to update
     if (
       (FirstName === undefined || FirstName === null) &&
@@ -184,7 +199,15 @@ router.put("/HydroLodge/UpdateUserAccount", async (req, res) => {
     // Save updated entity
     var updatedUser = await userAccountRepository.save(existingUser);
 
-    return res.status(200).json(mapUserAccountResponse(updatedUser));
+    updatedUser = mapUserAccountResponse(updatedUser)
+
+    await LogUserAccountAction(
+      savedUser.UserAccountID,
+      previousValue,
+      updatedUser
+    );
+
+    return res.status(200).json(updatedUser);
   } catch (error) {
     return LogError(
       res,
@@ -221,6 +244,8 @@ router.delete("/HydroLodge/DeleteUserAccount", async (req, res) => {
       where: { UserAccountID: UserAccountID },
     });
 
+    const previousValue = mapUserAccountResponse(user);
+
     if (!user) {
 
       return LogError(
@@ -234,6 +259,12 @@ router.delete("/HydroLodge/DeleteUserAccount", async (req, res) => {
     }
 
     await userAccountRepository.remove(user);
+
+    await LogUserAccountAction(
+      user.UserAccountID,
+      previousValue,
+      null
+    );
 
     return res.status(204).json({
       message: "UserAccount deleted successfully.",
@@ -307,13 +338,12 @@ router.put("/HydroLodge/UpdateUserPassword", async (req, res) => {
       });
     }
 
-        
-    console.log("replacement password:", newPassword);
-
     // Get existing user
     const existingUser = await userAccountRepository.findOne({
       where: { UserAccountID: UserAccountID },
     });
+
+    const previousValue = mapUserAccountResponse(existingUser);
 
     if (!existingUser) {
       return LogError(
@@ -359,6 +389,14 @@ router.put("/HydroLodge/UpdateUserPassword", async (req, res) => {
     // Save updated entity
     const updatedUser = await userAccountRepository.save(existingUser);
     const responseUser =  { UserAccountID: updatedUser.UserAccountID,};
+
+    //userAccount log where new value is new password and previous value is the old password, both hashed for security
+    await LogUserAccountAction(
+      updatedUser.UserAccountID,
+      previousValue,
+      mapUserAccountResponse(updatedUser)
+    );
+
 
     return res.status(200).json(responseUser);
   } catch (error) {

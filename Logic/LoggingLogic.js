@@ -1,23 +1,33 @@
 const ErrorLog = require("../Database//Entities/ErrorLog");
+const UserAccount = require("../Database//Entities/UserAccount");
 const UserAccountLog = require("../Database//Entities/UserAccountLog");
 const AppDataSource = require("../Database/DatabaseCreation");
 
 validErrorCodes = [400, 401, 403, 404, 500];
 
-async function LogUserAccountAction(userAccountID, action, route) {
-    const userAccountLogRepo = AppDataSource.getRepository(UserAccountLog);
+//logic used to update the time when an account is updated and log the change in the UserAccountLog table
+async function LogUserAccountAction(userAccountID, previousValue, updatedValue) {
+  const userAccountLogRepo = AppDataSource.getRepository(UserAccountLog);
+  const userAccountRepository = AppDataSource.getRepository(UserAccount);
 
-    if (
-        userAccountID === undefined ||
-        userAccountID === null ||
-        !Number.isInteger(userAccountID) ||
-        userAccountID < 1
-    ) {
-        throw new Error("Invalid UserAccountID");
-    }
+  // Get existing user
+  const existingUser = await userAccountRepository.findOne({
+    where: { UserAccountID: UserAccountID },
+  });
+
+  existingUser.LastUpdatedDate = new Date();
+  await userAccountRepository.save(existingUser);
+
+  await userAccountLogRepo.save({
+    UserAccountID: userAccountID,
+    PreviousValue: previousValue,
+    UpdatedValue: updatedValue,
+    CreationDate: new Date(),
+  });
 }
 
-
+// logic for logging erros in the error log table, with some temporary logic for getting user account id as the 
+// JWT token system is yet to be implemented
 async function LogError(res, ProvidedIDType, ID, ErrorID, ErrorDescription, Route) {
     const errorLogRepo = AppDataSource.getRepository(ErrorLog);
 
@@ -157,5 +167,5 @@ async function GetUserAccountIdFromUnitPlant(plantID) {
 }
 
 module.exports = {
-    LogError
+    LogError, LogUserAccountAction
 }

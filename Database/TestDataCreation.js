@@ -214,19 +214,29 @@ async function seedDatabase() {
     ]);
 
     await userAccountLogRepo.save([
-      {
-        DataValue: "EmailAddress",
-        PreviousValue: null,
-        UpdatedValue: "alice.johnson@example.com",
-        CreationDate: new Date(),
-      },
-      {
-        DataValue: "EmailAddress",
-        PreviousValue: null,
-        UpdatedValue: "bob.smith@example.com",
-        CreationDate: new Date(),
-      },
-    ]);
+  {
+    DataValue: "New UserAccount Creation",
+    PreviousValue: null,
+    UpdatedValue: {
+      FirstName: "Alice",
+      LastName: "Johnson",
+      EmailAddress: "alice.johnson@example.com",
+      AccountPassword: await HashingLogic.HashPassword("Password123!"),
+    },
+    CreationDate: new Date(),
+  },
+  {
+    DataValue: "New UserAccount Creation",
+    PreviousValue: null,
+    UpdatedValue: {
+      FirstName: "Bob",
+      LastName: "Smith",
+      EmailAddress: "bob.smith@example.com",
+      AccountPassword: await HashingLogic.HashPassword("Password"),
+    },
+    CreationDate: new Date(),
+  },
+]);
 
     await errorLogRepo.save([
       {
