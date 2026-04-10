@@ -30,11 +30,6 @@ app.get("/", (req, res) => {
   res.send("HydroLodge server is running");
 });
 
-app.get("/Testng", (req, res) => {
-  res.send("Testing call, remove at a later date");
-});
-
-
 /**
  * Asks the user if they want to initialize/reset and seed the database
  * @returns {Promise<boolean>} A promise that resolves to true if the user confirms, false otherwise
@@ -61,6 +56,10 @@ function askToSeedDatabase() {
   });
 }
 
+/**
+ * Function that prompts the user for a WordPress server name and returns it as a Promise
+ * @returns {Promise<string>} A promise that resolves to the WordPress server name
+ */
 function askForWordpress() {
   return new Promise((resolve) => {
     // Create a readline interface to handle user input
@@ -76,10 +75,14 @@ function askForWordpress() {
         // Close the readline interface after getting the answer
         rl.close();
 
+        // Trim whitespace from the user input
         const normalized = answer.trim();
+        // Check if the user entered "default" or left it empty
         if (normalized === "default" || normalized === "") {
+          // Resolve with default value
           resolve("localhost/wordpress");
         } else {
+          // Resolve with the user's input
           resolve(normalized);
         }
         }

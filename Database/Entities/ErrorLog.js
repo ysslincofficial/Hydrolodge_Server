@@ -9,6 +9,10 @@ module.exports = new EntitySchema({
       primary: true,
       generated: "increment",
     },
+    UserAccountID: {
+      type: Number,
+      nullable: true,
+    },
     TimeOfError: {
       type: "datetime",
       nullable: false,
@@ -21,6 +25,10 @@ module.exports = new EntitySchema({
       type: "varchar",
       nullable: false,
     },
+    Route:{
+      type: "varchar",
+      nullable: false,
+    }
   },
 });
 
