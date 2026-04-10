@@ -7,20 +7,21 @@ const PlantType = require("../Database/Entities/PlantType");
 // GET /HydroLodge/PlantType/:plantTypeID
 // expected parameter: int plantTypeID in URL
 // returns a plantType object from database with matching plantTypeID, or error
-router.get("/HydroLodge/PlantType/:plantTypeID", async (req, res) => {
+router.get("/HydroLodge/PlantType/:PlantTypeID", async (req, res) => {
   try {
     const plantTypeRepository = AppDataSource.getRepository(PlantType);
-    const { plantTypeID } = req.params;
+    const { PlantTypeID } = req.params;
 
     // Validate ID
-    if (!plantTypeID || isNaN(plantTypeID)) {
+    if (!PlantTypeID || isNaN(PlantTypeID)) {
+      
       return res.status(400).json({
         message: "A valid plantTypeID is required as a request parameter.",
       });
     }
 
     const plantType = await plantTypeRepository.findOne({
-      where: { PlantTypeID: parseInt(plantTypeID) },
+      where: { PlantTypeID: parseInt(PlantTypeID) },
     });
 
     if (!plantType) {
