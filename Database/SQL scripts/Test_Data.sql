@@ -1,228 +1,152 @@
-PRAGMA foreign_keys = ON;
 
 BEGIN TRANSACTION;
+-- =========================
+-- GrowthStages
+-- =========================
+INSERT INTO GrowthStages ( StageName, StageDescription, DaysFromPlant)
+VALUES
+    ( 'Seed', 'The seed has been planted but has not yet germinated.', 0),
+    ( 'Germination', 'The plant has begun sprouting and forming its first root and shoot structures.', 3),
+    ( 'Seedling', 'The young plant has emerged and is beginning early leaf development.', 7),
+    ( 'Vegetative', 'The plant is focused on growing leaves, stems, and overall structure.', 21),
+    ( 'Flowering', 'The plant has matured and is producing flowers or fruiting structures.', 45);
 
--- Clear child tables first, then parent tables
-DELETE FROM UnitPlants;
-DELETE FROM Units;
-DELETE FROM GrowthStages;
-DELETE FROM PlantTypes;
-DELETE FROM UserAccounts;
-DELETE FROM UserAccountLogs;
-DELETE FROM ErrorLogs;
-
--- Reset autoincrement counters
-DELETE FROM sqlite_sequence
-WHERE name IN (
-    'UnitPlants',
-    'Units',
-    'GrowthStages',
-    'PlantTypes',
-    'UserAccounts',
-    'UserAccountLogs',
-    'ErrorLogs'
-);
-
--- ------------------------------------
--- Insert GrowthStages
--- ------------------------------------
-INSERT INTO GrowthStages (
-    stageName,
-    stageDescription,
-    DaysFromPlant
-) VALUES
-(
-    'Seed',
-    'The seed has been planted but has not yet germinated.',
-    0
-),
-(
-    'Germination',
-    'The plant has begun sprouting and forming its first root and shoot structures.',
-    3
-),
-(
-    'Seedling',
-    'The young plant has emerged and is beginning early leaf development.',
-    7
-),
-(
-    'Vegetative',
-    'The plant is focused on growing leaves, stems, and overall structure.',
-    21
-),
-(
-    'Flowering',
-    'The plant has matured and is producing flowers or fruiting structures.',
-    45
-);
-
--- ------------------------------------
--- Insert PlantTypes
--- ------------------------------------
+-- =========================
+-- PlantTypes
+-- =========================
 INSERT INTO PlantTypes (
-    plantName,
-    creationDate,
-    growthStage,
-    plantDescription,
-    plantEducationalInfo
-) VALUES
-(
-    'Basil',
-    CURRENT_TIMESTAMP,
-    'Seedling',
-    'A fragrant herb commonly used in cooking.',
-    'Basil grows best in warm conditions with plenty of light.'
-),
-(
-    'Lettuce',
-    CURRENT_TIMESTAMP,
-    'Vegetative',
-    'A leafy green vegetable often used in salads.',
-    'Lettuce prefers cooler temperatures and consistent moisture.'
-),
-(
-    'Tomato',
-    CURRENT_TIMESTAMP,
-    'Flowering',
-    'A fruiting plant commonly grown in gardens and hydroponic systems.',
-    'Tomatoes need strong light and benefit from support as they grow.'
-);
+    PlantName,
+    PlantDescription,
+    PlantEducationalInfo,
+    CreationDate
+)
+VALUES
+    (
+        'Basil',
+        'A fragrant herb commonly used in cooking.',
+        'Basil grows best in warm conditions with plenty of light.',
+        CURRENT_TIMESTAMP
+    ),
+    (
+        'Lettuce',
+        'A leafy green vegetable often used in salads.',
+        'Lettuce prefers cooler temperatures and consistent moisture.',
+        CURRENT_TIMESTAMP
+    ),
+    (
+        'Tomato',
+        'A fruiting plant commonly grown in gardens and hydroponic systems.',
+        'Tomatoes need strong light and benefit from support as they grow.',
+        CURRENT_TIMESTAMP
+    );
 
--- ------------------------------------
--- Insert UserAccounts
--- ------------------------------------
+-- =========================
+-- UserAccounts
+-- Replace password hashes with real hashed values if required
+-- =========================
 INSERT INTO UserAccounts (
-    firstName,
-    lastName,
-    emailAddress,
-    accountPassword,
-    creationDate,
-    lastUpdatedDate
-) VALUES
-(
-    'Alice',
-    'Johnson',
-    'alice.johnson@example.com',
-    'Password123!',
-    CURRENT_TIMESTAMP,
-    CURRENT_TIMESTAMP
-),
-(
-    'Bob',
-    'Smith',
-    'bob.smith@example.com',
-    'Password123!',
-    CURRENT_TIMESTAMP,
-    CURRENT_TIMESTAMP
-);
+    FirstName,
+    LastName,
+    EmailAddress,
+    AccountPassword,
+    CreationDate,
+    LastUpdatedDate
+)
+VALUES
+    (
+        'Alice',
+        'Johnson',
+        'alice.johnson@example.com',
+        'REPLACE_WITH_HASH_OF_Password123!',
+        CURRENT_TIMESTAMP,
+        CURRENT_TIMESTAMP
+    ),
+    (
+        'Bob',
+        'Smith',
+        'bob.smith@example.com',
+        'REPLACE_WITH_HASH_OF_Password',
+        CURRENT_TIMESTAMP,
+        CURRENT_TIMESTAMP
+    );
 
--- ------------------------------------
--- Insert Units
--- Assumes:
--- UserAccountID 1 = Alice
--- UserAccountID 2 = Bob
--- ------------------------------------
+-- =========================
+-- Units
+-- =========================
 INSERT INTO Units (
-    unitName,
-    creationDate,
+    UnitName,
+    CreationDate,
     UserAccountID
-) VALUES
-(
-    'Alice Kitchen Unit',
-    CURRENT_TIMESTAMP,
-    1
-),
-(
-    'Alice Office Unit',
-    CURRENT_TIMESTAMP,
-    1
-),
-(
-    'Bob Living Room Unit',
-    CURRENT_TIMESTAMP,
-    2
-),
-(
-    'Bob Basement Unit',
-    CURRENT_TIMESTAMP,
-    2
-);
+)
+VALUES
+    ('Alice Kitchen Unit', CURRENT_TIMESTAMP, 1000),
+    ('Alice Office Unit', CURRENT_TIMESTAMP, 1000),
+    ('Bob Living Room Unit', CURRENT_TIMESTAMP, 1001),
+    ('Bob Basement Unit', CURRENT_TIMESTAMP, 1001);
 
--- ------------------------------------
--- Insert UnitPlants
--- Assumes:
--- UnitID: 1=Alice Kitchen, 2=Alice Office, 3=Bob Living Room, 4=Bob Basement
--- PlantTypeID: 1=Basil, 2=Lettuce, 3=Tomato
--- GrowthStageID:
---   1=Seed
---   2=Germination
---   3=Seedling
---   4=Vegetative
---   5=Flowering
--- ------------------------------------
+-- =========================
+-- UnitPlants
+-- =========================
 INSERT INTO UnitPlants (
-    plantName,
-    creationDate,
-    growthStageID,
-    UnitID,
-    PlantTypeID
-) VALUES
-(
-    'Genovese Basil',
-    CURRENT_TIMESTAMP,
-    3,
-    1,
-    1
-),
-(
-    'Romaine Lettuce',
-    CURRENT_TIMESTAMP,
-    4,
-    1,
-    2
-),
-(
-    'Cherry Tomato',
-    CURRENT_TIMESTAMP,
-    5,
-    2,
-    3
-),
-(
-    'Sweet Basil',
-    CURRENT_TIMESTAMP,
-    2,
-    2,
-    1
-),
-(
-    'Iceberg Lettuce',
-    CURRENT_TIMESTAMP,
-    1,
-    3,
-    2
-),
-(
-    'Beefsteak Tomato',
-    CURRENT_TIMESTAMP,
-    4,
-    3,
-    3
-),
-(
-    'Thai Basil',
-    CURRENT_TIMESTAMP,
-    3,
-    4,
-    1
-),
-(
-    'Butterhead Lettuce',
-    CURRENT_TIMESTAMP,
-    2,
-    4,
-    2
-);
+    PlantName,
+    CreationDate,
+    GrowthStageID,
+    PlantTypeID,
+    UnitID
+)
+VALUES
+    ('Genovese Basil', CURRENT_TIMESTAMP, 1002, 1000, 1000),
+    ('Romaine Lettuce', CURRENT_TIMESTAMP, 1003, 1001, 1000),
+    ('Cherry Tomato', CURRENT_TIMESTAMP, 1004, 1002, 1001),
+    ('Sweet Basil', CURRENT_TIMESTAMP, 1001, 1000, 1001),
+    ('Iceberg Lettuce', CURRENT_TIMESTAMP, 1000, 1001, 1002),
+    ('Beefsteak Tomato', CURRENT_TIMESTAMP, 1003, 1002, 1002),
+    ('Thai Basil', CURRENT_TIMESTAMP, 1002, 1000, 1003),
+    ('Butterhead Lettuce', CURRENT_TIMESTAMP, 1001, 1001, 1003);
+
+-- =========================
+-- UserAccountLogs
+-- =========================
+INSERT INTO UserAccountLogs (
+    DataValue,
+    PreviousValue,
+    UpdatedValue,
+    CreationDate,
+    UserAccountID
+)
+VALUES
+    (
+        'EmailAddress',
+        NULL,
+        '{"FirstName":"Alice","LastName":"Johnson","EmailAddress":"alice.johnson@example.com","AccountPassword":"password1"}',
+        CURRENT_TIMESTAMP,
+        1000
+    ),
+    (
+        'EmailAddress',
+        NULL,
+        '{"FirstName":"Bob","LastName":"Smith","EmailAddress":"bob.smith@example.com","AccountPassword":"password2"}',
+        CURRENT_TIMESTAMP,
+        1001
+    );
+
+-- =========================
+-- ErrorLogs
+-- =========================
+INSERT INTO ErrorLogs (
+    TimeOfError,
+    ErrorCode,
+    ErrorDescription,
+    UserAccountID,
+    ErrorRoute
+)
+VALUES
+    (
+        CURRENT_TIMESTAMP,
+        1001,
+        'Sample seeded error log entry.',
+        1000,
+        '/HydroLodge/SampleRoute'
+    );
 
 COMMIT;

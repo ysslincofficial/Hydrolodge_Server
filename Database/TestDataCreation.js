@@ -1,4 +1,5 @@
 const AppDataSource = require("./DatabaseCreation");
+const HashingLogic = require("../Logic/PasswordHashing");
 
 async function seedDatabase() {
   try {
@@ -103,7 +104,7 @@ async function seedDatabase() {
       FirstName: "Alice",
       LastName: "Johnson",
       EmailAddress: "alice.johnson@example.com",
-      AccountPassword: "Password123!",
+      AccountPassword: await HashingLogic.HashPassword("Password123!"),
       CreationDate: new Date(),
       LastUpdatedDate: new Date(),
     });
@@ -112,7 +113,7 @@ async function seedDatabase() {
       FirstName: "Bob",
       LastName: "Smith",
       EmailAddress: "bob.smith@example.com",
-      AccountPassword: "Password123!",
+      AccountPassword: await HashingLogic.HashPassword("Password"),
       CreationDate: new Date(),
       LastUpdatedDate: new Date(),
     });
@@ -213,25 +214,39 @@ async function seedDatabase() {
     ]);
 
     await userAccountLogRepo.save([
-      {
-        DataValue: "EmailAddress",
-        PreviousValue: null,
-        UpdatedValue: "alice.johnson@example.com",
-        CreationDate: new Date(),
-      },
-      {
-        DataValue: "EmailAddress",
-        PreviousValue: null,
-        UpdatedValue: "bob.smith@example.com",
-        CreationDate: new Date(),
-      },
-    ]);
+  {
+    DataValue: "New UserAccount Creation",
+    PreviousValue: null,
+    UserAccountID: user1.UserAccountID,
+    UpdatedValue: {
+      FirstName: "Alice",
+      LastName: "Johnson",
+      EmailAddress: "alice.johnson@example.com",
+      AccountPassword: await HashingLogic.HashPassword("Password123!"),
+    },
+    CreationDate: new Date(),
+  },
+  {
+    DataValue: "New UserAccount Creation",
+    PreviousValue: null,
+    UserAccountID: user2.UserAccountID,
+    UpdatedValue: {
+      FirstName: "Bob",
+      LastName: "Smith",
+      EmailAddress: "bob.smith@example.com",
+      AccountPassword: await HashingLogic.HashPassword("Password"),
+    },
+    CreationDate: new Date(),
+  },
+]);
 
     await errorLogRepo.save([
       {
         TimeOfError: new Date(),
         ErrorCode: 1001,
         ErrorDescription: "Sample seeded error log entry.",
+        UserAccountID: user1.UserAccountID,
+        Route: "/HydroLodge/SampleRoute",
       },
     ]);
 

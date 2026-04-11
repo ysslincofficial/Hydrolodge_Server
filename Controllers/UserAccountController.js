@@ -3,11 +3,30 @@ const router = express.Router();
 
 const AppDataSource = require("../Database/DatabaseCreation");
 const UserAccount = require("../Database//Entities/UserAccount");
+const HashingLogic = require("../Logic/PasswordHashing");
+const { LogError,LogUserAccountAction } = require("../Logic/LoggingLogic");
 
-// POST /HydroLodge/newUser
+/**
+ * Maps a user object to a standardized user account response format
+ * @param {Object} user - The user object containing account information
+ * @returns {Object} - A formatted user account response object
+ */
+function mapUserAccountResponse(user) {
+  return {
+    UserAccountID: user.UserAccountID, // Maps the user account ID from the source object
+    FirstName: user.FirstName,         // Maps the user's first name from the source object
+    LastName: user.LastName,          // Maps the user's last name from the source object
+    EmailAddress: user.EmailAddress,   // Maps the user's email address from the source object
+  };
+}
+
+//TODO: update this call so a unique error is given when an email that already exists is 
+// attempted to be used for a new account, currently it just returns a generic 500 error from the database constraints
+
+// POST /HydroLodge/NewUser
 // expected parameters: int userAccountId, string username, string email in body
 // returns the created userAccount object, or error
-router.post("/HydroLodge/newUser", async (req, res) => {
+router.post("/HydroLodge/NewUser", async (req, res) => {
   try {
     const userAccountRepository = AppDataSource.getRepository(UserAccount);
 
@@ -20,58 +39,83 @@ router.post("/HydroLodge/newUser", async (req, res) => {
 
     const accountCreationDate = new Date();
 
-    const newUser = userAccountRepository.create({
+    var newUser = userAccountRepository.create({
       ...userData,
       CreationDate: accountCreationDate,
       LastUpdatedDate: accountCreationDate,
     });
 
-    const savedUser = await userAccountRepository.save(newUser);
+    newUser.AccountPassword = await HashingLogic.HashPassword(newUser.AccountPassword);
+    var savedUser = await userAccountRepository.save(newUser);
+    savedUser = mapUserAccountResponse(newUser)
 
-    return res.status(200).json(savedUser);
+    await LogUserAccountAction(
+      "New UserAccount Creation",
+      newUser.UserAccountID,
+      null,
+      savedUser
+    );
+
+    return res.status(201).json(savedUser);
 
   } catch (error) {
-    console.error("Error creating user account:", error);
-
-    return res.status(500).json({
-      message: "An error occurred while creating the user account.",
-      error: error.message,
-    });
+     return LogError(
+        res,
+        null,
+        null,
+        500,
+        error.message || "An error occurred while creating the user account..",
+        "/HydroLodge/NewUser"
+      );
   }
 });
 
-// GET /HydroLodge/GetUserAccount
-// expected parameter: int UserAccountId in body
+// GET /HydroLodge/GetUserAccount/:UserAccountID
+// expected parameter: int UserAccountId in Url
 // returns a userAccount object from database with matching UserAccountId, or error
-router.get("/HydroLodge/GetUserAccount", async (req, res) => {
+router.get("/HydroLodge/GetUserAccount/:UserAccountID", async (req, res) => {
   try {
     const userAccountRepository = AppDataSource.getRepository(UserAccount);
-    const { UserAccountID } = req.body;
+    const { UserAccountID } = req.params;
 
-    if (UserAccountID === undefined || UserAccountID === null) {
+    if (UserAccountID === undefined || UserAccountID === null  || isNaN(UserAccountID)) {
 
-      return res.status(400).json({
-        message: "UserAccountID is required in the request body.",
-      });
+      return LogError(
+        res,
+        "UserAccountID",
+        null,
+        400,
+        "UserAccountID is required as a request parameter.",
+        "/HydroLodge/GetUserAccount"
+      );
     }
 
-    const user = await userAccountRepository.findOne({
+    var user = await userAccountRepository.findOne({
       where: { UserAccountID: UserAccountID },
     });
 
     if (!user) {
-      return res.status(404).json({
-        message: "UserAccountID does not exist in database",
-      });
+      return LogError(
+        res,
+        "UserAccountID",
+        UserAccountID,
+        404,
+        "UserAccountID does not exist in database",
+        "/HydroLodge/GetUserAccount"
+      );
     }
 
-    return res.json(user);
+    return res.json(mapUserAccountResponse(user));
   } catch (error) {
 
-    return res.status(500).json({
-      message: "An error occurred while retrieving the user account.",
-      error: error.message,
-    });
+    return LogError(
+      res,
+      "UserAccountID",
+      req.params?.UserAccountID ?? null,
+      500,
+      error.message || "An error occurred while retrieving the user account.",
+      "/HydroLodge/GetUserAccount"
+    );
   }
 });
 
@@ -81,42 +125,106 @@ router.get("/HydroLodge/GetUserAccount", async (req, res) => {
 router.put("/HydroLodge/UpdateUserAccount", async (req, res) => {
   try {
     const userAccountRepository = AppDataSource.getRepository(UserAccount);
+    const { UserAccountID, FirstName, LastName, EmailAddress } = req.body || {};
 
-    const updatedUser = req.body;
-
-    // Validate input
-    if (!updatedUser || !updatedUser.UserAccountID) {
-      return res.status(400).json({
-        message: "A valid UserAccount object with userAccountID is required in the request body.",
-      });
+    // Validate UserAccountID
+    if (
+      UserAccountID === undefined ||
+      UserAccountID === null ||
+      !Number.isInteger(UserAccountID)
+    ) {
+      return LogError(
+        res,
+        "UserAccountID",
+        null,
+        400,
+        "A valid integer UserAccountID is required in the request body.",
+        "/HydroLodge/UpdateUserAccount"
+      );
     }
 
-    // Check if user exists
+    // Get existing user
     const existingUser = await userAccountRepository.findOne({
-      where: { UserAccountID: updatedUser.UserAccountID },
+      where: { UserAccountID: UserAccountID },
     });
 
     if (!existingUser) {
-      return res.status(404).json({
-        message: "UserAccountId does not exist in database",
-      });
+      return LogError(
+        res,
+        "UserAccountID",
+        UserAccountID,
+        404,
+        "UserAccountID does not exist in the database.",
+        "/HydroLodge/UpdateUserAccount"
+      );
+
     }
 
-    // Replace existing values (full overwrite semantics)
-    const mergedUser = userAccountRepository.merge(existingUser, updatedUser);
+    const previousValue = mapUserAccountResponse(existingUser);
+
+    // Require at least one field to update
+    if (
+      (FirstName === undefined || FirstName === null) &&
+      (LastName === undefined || LastName === null) && 
+      (EmailAddress === undefined || EmailAddress === null)
+    ) {
+      return LogError(
+        res,
+        "UserAccountID",
+        UserAccountID,
+        400,
+        "At least one of FirstName, LastName, or EmailAddress must be provided.",
+        "/HydroLodge/UpdateUserAccount"
+      );
+    }
+
+    var updatedFields = "Update to ";
+
+    // Update FirstName if provided
+    if (FirstName !== undefined && FirstName !== null) {
+      existingUser.FirstName = FirstName;
+      updatedFields = updatedFields + "FirstName, ";
+    }
+
+    // Update LastName if provided
+    if (LastName !== undefined && LastName !== null) {
+      existingUser.LastName = LastName;
+      updatedFields = updatedFields + "LastName, " ;
+    }
+
+    // Update EmailAddress if provided
+    if (EmailAddress !== undefined && EmailAddress !== null) {
+      existingUser.EmailAddress = EmailAddress;
+      updatedFields = updatedFields + "EmailAddress, ";
+    }
+
+    existingUser.LastUpdatedDate = new Date();
 
     // Save updated entity
-    const result = await userAccountRepository.save(mergedUser);
+    var updatedUser = await userAccountRepository.save(existingUser);
 
-    return res.status(200).json(result);
+    updatedUser = mapUserAccountResponse(updatedUser)
 
+    await LogUserAccountAction(
+      updatedFields.trim().slice(0, -1), // remove trailing comma and space
+      updatedUser.UserAccountID,
+      previousValue,
+      updatedUser
+    );
+
+    return res.status(200).json(updatedUser);
   } catch (error) {
-    return res.status(500).json({
-      message: "An error occurred while updating the user account.",
-      error: error.message,
-    });
+    return LogError(
+      res,
+      "UserAccountID",
+      req.params?.UserAccountID ?? null,
+      500,
+      error.message || "An error occurred while updating the user account.",
+      "/HydroLodge/UpdateUserAccount"
+    );
   }
 });
+
 
 // DELETE /HydroLodge/DeleteUserAccount
 // expected parameter: int UserAccountId in body
@@ -127,36 +235,254 @@ router.delete("/HydroLodge/DeleteUserAccount", async (req, res) => {
     const { UserAccountID } = req.body;
 
     if (UserAccountID === undefined || UserAccountID === null) {
-
-      return res.status(400).json({
-        message: "UserAccountId is required in the request body.",
-      });
+       return LogError(
+        res,
+        "UserAccountID",
+        UserAccountID,
+        404,
+        "UserAccountID does not exist in the database.",
+        "/HydroLodge/DeleteUserAccount"
+      );
     }
 
     const user = await userAccountRepository.findOne({
       where: { UserAccountID: UserAccountID },
     });
 
+
     if (!user) {
 
-      return res.status(404).json({
-        message: "No matching UserAccount was found.",
-      });
+      return LogError(
+        res,
+        "UserAccountID",
+        UserAccountID,
+        404,
+        "No matching UserAccount was found.",
+        "/HydroLodge/DeleteUserAccount"
+      );
     }
+
+    const previousValue = mapUserAccountResponse(user);
 
     await userAccountRepository.remove(user);
 
-    return res.status(201).json({
+    await LogUserAccountAction(
+      "UserAccount Deleted",
+      previousValue.UserAccountID,
+      previousValue,
+      null
+    );
+
+    return res.status(204).json({
       message: "UserAccount deleted successfully.",
     });
 
   } catch (error) {
 
+    return LogError(
+      res,
+      "UserAccountID",
+      req.params?.UserAccountID ?? null,
+      500,
+      error.message || "An error occurred while deleting the user account.",
+      "/HydroLodge/DeleteUserAccount"
+    );
+  }
+});
+
+
+// PUT /HydroLodge/UpdateUserPassword
+// expected parameter: UserAccountID and AccountPassword in body
+// returns updated UserAccount object, or error
+router.put("/HydroLodge/UpdateUserPassword", async (req, res) => {
+  try {
+    const userAccountRepository = AppDataSource.getRepository(UserAccount);
+    const { UserAccountID, AccountPassword ,newPassword } = req.body || {};
+
+    // Validate UserAccountID
+    if (
+      UserAccountID === undefined ||
+      UserAccountID === null ||
+      !Number.isInteger(UserAccountID)
+    ) {
+      return LogError(
+        res,
+        "UserAccountID",
+        UserAccountID,
+        400,
+        "A valid integer UserAccountID is required in the request body.",
+        "/HydroLodge/UpdateUserPassword"
+      );
+    }
+
+    // Validate AccountPassword
+    if (
+      AccountPassword === undefined ||
+      AccountPassword === null ||
+      typeof AccountPassword !== "string" ||
+      AccountPassword.trim().length < 6
+    ) {
+      return LogError(
+        res,
+        "UserAccountID",
+        UserAccountID,
+        400,
+        "A valid AccountPassword must be provided (minimum 6 characters).",
+        "/HydroLodge/UpdateUserPassword"
+      );
+
+    }
+
+        // Validate newPassword
+    if (
+      newPassword === undefined ||
+      newPassword === null ||
+      typeof newPassword !== "string" ||
+      newPassword.trim().length < 6
+    ) {
+      return res.status(400).json({
+        message: "A valid newPassword must be provided (minimum 6 characters).",
+      });
+    }
+
+    // Get existing user
+    const existingUser = await userAccountRepository.findOne({
+      where: { UserAccountID: UserAccountID },
+    });
+
+    const previousValue = mapUserAccountResponse(existingUser);
+
+    if (!existingUser) {
+      return LogError(
+        res,
+        "UserAccountID",
+        UserAccountID,
+        404,
+        "Unable to find user account.",
+        "/HydroLodge/UpdateUserPassword"
+      );
+    }
+
+    if (AccountPassword === newPassword) {
+      return LogError(
+        res,
+        "UserAccountID",
+        UserAccountID,
+        400,
+        "New password must be different from the current password.",
+        "/HydroLodge/UpdateUserPassword"
+      );
+    }
+
+    // Check current password
+    const isPasswordValid = await HashingLogic.VerifyPassword(AccountPassword, existingUser.AccountPassword);
+
+    if (!isPasswordValid) {
+      return LogError(
+        res,
+        "UserAccountID",
+        req.body.UserAccountID,
+        404,
+        "Invalid current password.",
+        "/HydroLodge/UpdateUserPassword"
+      );
+    }
+
+    existingUser.LastUpdatedDate = new Date();
+
+    // Update password
+    existingUser.AccountPassword = await HashingLogic.HashPassword(newPassword);
+
+    // Save updated entity
+    const updatedUser = await userAccountRepository.save(existingUser);
+    const responseUser =  { UserAccountID: updatedUser.UserAccountID,};
+
+    //userAccount log where new value is new password and previous value is the old password, both hashed for security
+    await LogUserAccountAction(
+      "UserAccount Password Update",
+      updatedUser.UserAccountID,
+      previousValue,
+      mapUserAccountResponse(updatedUser)
+    );
+
+
+    return res.status(200).json(responseUser);
+  } catch (error) {
+    return LogError(
+      res,
+      "UserAccountID",
+      UserAccountID,
+      500,
+      error.message || "An error occurred while updating the password.",
+      "/HydroLodge/UpdateUserPassword"
+    );
+  }
+});
+
+
+// POST /HydroLodge/Login
+// expected parameter: UserAccountID and AccountPassword in body
+// returns updated UserAccount object, or error
+router.post("/HydroLodge/Login", async (req, res) => {
+  try {
+    const userAccountRepository = AppDataSource.getRepository(UserAccount);
+    const { EmailAddress, AccountPassword } = req.body || {};
+
+    // Validate EmailAddress
+    if (
+      EmailAddress === undefined ||
+      EmailAddress === null ||
+      typeof EmailAddress !== "string" ||
+      EmailAddress.trim().length === 0
+    ) {
+      return res.status(400).json({
+        message: "Please enter a valid email address.",
+      });
+    }
+
+    // Validate AccountPassword
+    if (
+      AccountPassword === undefined ||
+      AccountPassword === null 
+    ) {
+      return res.status(400).json({
+        message: "Please enter a valid password",
+      });
+    }
+
+    // Get existing user
+    const existingUser = await userAccountRepository.findOne({
+      where: { EmailAddress: EmailAddress },
+    });
+
+    if (!existingUser) {
+      return res.status(404).json({
+        message: "Invalid Email Address or password.",
+      });
+    }
+
+    // Check password
+    const isPasswordValid = await HashingLogic.VerifyPassword(AccountPassword, existingUser.AccountPassword);
+
+    if (!isPasswordValid) {
+      return res.status(404).json({
+        message: "Invalid Email Address or password.",
+      });
+    }
+
+    const responseUser =  { UserAccountID: existingUser.UserAccountID,};
+    return res.status(201).json(responseUser);
+
+  } catch (error) {
+
     return res.status(500).json({
-      message: "An error occurred while deleting the user account.",
+      message: "Invalid Email Address or password.",
       error: error.message,
     });
   }
 });
 
+
+
 module.exports = router;
+
