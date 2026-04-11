@@ -12,13 +12,13 @@
     "npm": "11.9.0"
   },
   "dependencies": {
-    "bcrypt": "^6.0.0",
-    "cors": "^2.8.6",
-    "express": "^5.2.1",
-    "reflect-metadata": "^0.2.2",
-    "sqlite": "^5.1.1",
-    "sqlite3": "^6.0.1",
-    "typeorm": "^0.3.6",
-    "validator": "^13.15.26"
-  }
+  "bcrypt": "^6.0.0",
+  "cors": "^2.8.6",
+  "express": "^5.2.1",
+  "reflect-metadata": "^0.2.2",
+  "sqlite": "^5.1.1",
+  "sqlite3": "^5.1.7",
+  "typeorm": "^0.3.6",
+  "validator": "^13.15.26"
+}
 }
